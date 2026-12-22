@@ -113,6 +113,20 @@ dialog{overscroll-behavior:contain;transition:transform .15s}
 .life li::before{content:'';position:absolute;left:0;top:6px;width:10px;height:10px;border-radius:50%;background:var(--tint)}
 .life li::after{content:'';position:absolute;left:4px;top:20px;bottom:2px;width:2px;background:var(--sep)}.life li:last-child::after{display:none}
 .life b,.life span{display:block}.life b{font-size:15px}.life span{font-size:14px;color:var(--muted)}
+#stage{margin-inline:-16px;max-height:none}
+footer.tools{position:static}
+.kids{margin:4px 0 0 24px;padding-left:12px;border-left:2px solid var(--sep)}
+.kids h4{margin:4px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.kids .row{border-radius:0}.kids h4+.row{border-radius:var(--r) var(--r) 0 0}.kids .row:last-child{border-radius:0 0 var(--r) var(--r)}.kids h4+.row:last-child{border-radius:var(--r)!important}
+/* lighter controls: 40px, no heavy boxes */
+:root{--h:40px}
+.seg,#out .seg{margin:0 0 12px}#out .seg button{height:36px;min-height:36px;font-size:14px}
+.controls{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px}
+#out .controls .jump{width:auto;min-height:36px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--fill);color:var(--tint);font-size:14px;font-weight:600}
+#out .controls .order{margin:0;min-height:36px;height:36px;padding:0 4px;font-size:14px}
+#out .index{gap:2px;padding:4px 0}#out .index button{min-width:36px;padding:0 8px;background:transparent}
+#out .tools button,#out .tools #layout,#out .tools .fit{border-radius:20px}
+#out .more{font-size:15px}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -123,7 +137,7 @@ people=[{"i": 0, "name": "Ian David Bassett", "events": [], "parents": [563, 492
 const norm=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 const icons=['M12 20V11M6 7v4h12V7M3 3h6v4H3zM15 3h6v4h-6zM9 16h6v5H9z','M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21a8 7 0 0 1 16 0M18 5q6 3 0 7M19 15q4 2 3 6','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2','M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M3 3h18v18H3zM3 18l6-7 5 5 3-3 4 4M17 7h-2v2h2z','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15']
 function icon(d){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'}
-let sortBy='Surname',eventKind='All',newest=true,allComing=false,trail=[]
+let sortBy='Surname',eventKind='All',newest=true,timelineView='History',trail=[]
 for(let p of people){
 p.place=p.events.find(e=>e.kind=='BIRT')?.place||p.events.find(e=>e.place)?.place||''
 p.born=p.events.find(e=>e.kind=='BIRT')?.date.match(/[0-9]{4}/ )?.[0]
@@ -222,11 +236,27 @@ function generationList(tree){
  }
  return html+(tree.depth===1?'<p>No parents recorded.</p>':'')+relatives(tree.p,true)
 }
+const bonds={'246-725':{type:'married',word:{725:'wife'}},'246-727':{type:'former'}}
+const bond=(a,b)=>bonds[Math.min(a.i,b.i)+'-'+Math.max(a.i,b.i)]
+const married=p=>p.partners.filter(a=>a&&bond(p,a)?.type==='married')
+const stepParents=p=>[...new Set(p.parents.filter(Boolean).flatMap(married))].filter(a=>!p.parents.includes(a))
+const stepChildren=p=>[...new Set(married(p).flatMap(a=>a.children))].filter(a=>a&&!p.children.includes(a))
 function relatives(p,skip=false){
- const siblings=[...new Set(p.parents.filter(Boolean).flatMap(a=>a.children))].filter(a=>a!==p)
+ const list=(label,group)=>group.length?'<h3>'+label+'</h3>'+group.map(a=>row(a)).join(''):''
+ const parents=p.parents.filter(Boolean)
+ const siblings=[...new Set(parents.flatMap(a=>a.children))].filter(a=>a&&a!==p)
  const maternal=siblings.filter(a=>p.i===246?[736,737].includes(a.i):[736,737].includes(p.i)&&a.i===246)
- const groups=[['Parents',skip?[]:p.parents],['Partners',p.partners],['Children',p.children],['Maternal half-siblings',maternal],['Siblings &amp; half-siblings',siblings.filter(a=>!maternal.includes(a))]]
- return groups.map(([label,group])=>group.some(Boolean)?'<h3>'+label+'</h3>'+group.filter(Boolean).map(p=>row(p)).join(''):'').join('')
+ const isHalf=a=>parents.length>1&&a.parents.filter(Boolean).length>1&&parents.filter(x=>a.parents.includes(x)).length===1
+ const others=siblings.filter(a=>!maternal.includes(a))
+ const order={married:0,undefined:1,former:2}
+ const partners=p.partners.filter(Boolean).sort((a,b)=>order[bond(p,a)?.type]-order[bond(p,b)?.type])
+ const children=p.children.filter(Boolean),placed=new Set
+ const families=partners.map(a=>{
+  const type=bond(p,a)?.type,theirs=children.filter(c=>c.parents.includes(a)&&!placed.has(c))
+  theirs.forEach(c=>placed.add(c))
+  return '<h3>'+(type==='married'?'Married':type==='former'?'Former partner':'Partner')+'</h3>'+row(a)+(theirs.length?'<div class=kids><h4>'+(theirs.length>1?'Their children':'Their child')+'</h4>'+theirs.map(c=>row(c)).join('')+'</div>':'')
+ }).join('')
+ return list('Parents',skip?[]:parents)+list('Step-parents',skip?[]:stepParents(p))+families+list('Children',children.filter(c=>!placed.has(c)))+list('Stepchildren',stepChildren(p))+list('Maternal half-siblings',maternal)+list('Half-siblings',others.filter(isHalf))+list('Siblings',others.filter(a=>!isHalf(a)))
 }
 const counts=new Map()
 for(const p of people)counts.set(p.key,1+(counts.get(p.key)||0))
@@ -266,7 +296,9 @@ if(!home||p===home)return ''
 const who=(home.words[0]||home.name)+'’s '
 const direct=blood(home,p)
 if(direct)return who+direct.word+(direct.via?' · through '+direct.via.name:'')
-if(home.partners.includes(p))return who+'partner'
+if(home.partners.includes(p)){const b=bond(home,p);return who+(b?.type==='former'?'former partner':b?.word?.[p.i]||'partner')}
+if(stepParents(home).includes(p))return who+'step-parent'
+if(stepChildren(home).includes(p))return who+'stepchild'
 for(const a of p.partners){const r=a&&blood(home,a);if(r)return 'Partner of '+(r.word==='self'?home.words[0]:who+r.word+', '+a.name)}
 for(const a of home.partners){const r=a&&blood(a,p);if(r)return r.word+' of '+who+'partner, '+a.name}
 return ''
@@ -347,44 +379,52 @@ function magnify(factor){
 function labels(){
  const svg=$('stage').querySelector('svg'),scale=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width
  let hidden=0
- for(const t of svg.querySelectorAll('g text')){
-  if(!t.previousElementSibling||t.previousElementSibling.tagName!=='path')continue
-  const small=parseFloat(t.style.fontSize)*scale<5
+ for(const t of svg.querySelectorAll('text.name')){
+  const small=parseFloat(t.style.fontSize)*scale<6
   t.style.display=small?'none':''
-  const dates=t.querySelector('tspan')
-  if(dates)dates.style.display=14*scale<5?'none':''
   if(small)hidden++
  }
  $('hint').hidden=!hidden
 }
+let generations=3
+function trim(node,n){return {p:node.p,branches:n?node.branches.map(b=>trim(b,n-1)):[]}}
 function fan(){
- const tree=ancestry(people[root]),depth=tree.depth,p=tree.p
- if(listMode)return generationList(tree)
- const R=75+120*(depth-1),point=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].join(',')
+ const full=ancestry(people[root]),p=full.p
+ if(listMode)return generationList(full)
+ const tree=generations?trim(full,generations):full
+ const levels=n=>n.branches.length?1+Math.max(...n.branches.map(levels)):0
+ const deep=levels(tree),C=80,W=150,R=C+W*deep,point=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].join(',')
+ const leaves=n=>Math.max(1,n.branches.reduce((v,b)=>v+leaves(b),0))
  const palette=[168,204,24,342,258,81]
  let s=''
  function draw(node,l,start,end,shade){
  let a=start
+ const total=node.branches.reduce((v,b)=>v+Math.sqrt(leaves(b)),0)
  node.branches.forEach((child,j)=>{
- const b=a+(end-start)*(l<2?Math.sqrt(child.weight)/node.branches.reduce((sum,v)=>sum+Math.sqrt(v.weight),0):child.weight/node.weight),m=(a+b)/2
- const r=75+120*l,t=r+120,person=child.p
- const color=l===0?j*2:l===1?(shade+j)%palette.length:l===2&&node.weight>tree.weight*.45&&j===1?5:shade
- const hue=palette[color]+(l>1?(j?4:-4):0)
- const fill='hsl('+hue+', '+(color===2?70:43)+'%, '+Math.min(88,65+l*2.6+(j%2)*3)+'%)'
- const path='M'+point(r,a)+' L'+point(t,a)+' A'+t+' '+t+' 0 '+ +(b-a>Math.PI)+' 1 '+point(t,b)+' L'+point(r,b)+' A'+r+' '+r+' 0 '+ +(b-a>Math.PI)+' 0 '+point(r,a)+'Z'
- let words=person.name.replace(/\[.*?\]/g,'').trim().split(/ +/),name=words.join(' ')
- if(name.length>14)name=(words[0][0]||'')+'. '+words.at(-1).slice(0,12)
- const size=Math.min(19,Math.max(10,Math.floor(185/name.length)),(b-a)*(r+40)*.72)
+ const span=(end-start)*(deep<=3?1/node.branches.length:Math.sqrt(leaves(child))/total),b=a+span,m=(a+b)/2
+ const r=C+W*l,t=r+W,person=child.p,color=l===0?j*2:l===1?(shade+j)%palette.length:shade
+ const fill='hsl('+palette[color]+', '+(color===2?70:43)+'%, '+Math.min(88,66+l*3+(j%2)*4)+'%)'
+ const big=+(span>Math.PI)
+ const path='M'+point(r,a)+' L'+point(t,a)+' A'+t+' '+t+' 0 '+big+' 1 '+point(t,b)+' L'+point(r,b)+' A'+r+' '+r+' 0 '+big+' 0 '+point(r,a)+'Z'
+ const w=person.words,lines=(w.length>1?[w[0],w.at(-1)]:[w[0]||'Unknown'])
  const dates=life(person).trim().replace(/^– /,'d. ').replace(/ –$/,'')
- s+='<g onclick="show('+person.i+')"><title>'+esc(person.name)+'</title><path fill="'+fill+'" stroke="#fbfaf5" stroke-width="2.4" d="'+path+'"/><text text-anchor="middle" transform="translate('+point(r+60,m)+') rotate('+(m*180/Math.PI+(m<0?90:-90))+')" style="font-size:'+size+'px" y="'+(dates!=='–'&&(b-a)*r>54?-2:size*.32)+'">'+esc(name)+(dates!=='–'&&(b-a)*r>54?'<tspan x="0" dy="18" font-size="14">'+esc(dates)+'</tspan>':'')+'</text></g>'
+ if(dates&&dates!=='–')lines.push(dates)
+ // Upright across the section near the top, along the spoke towards the sides.
+ const arc=span*(r+W/2),upright=Math.abs(m)<.8&&arc>110
+ const room=upright?Math.min(arc*.8,240):W-16,height=upright?W-20:arc*.85
+ const size=Math.min(30,room/(.56*Math.max(...lines.map((x,i)=>i===2?x.length*.75:x.length))),height/(lines.length*1.1))
+ const turn=m*180/Math.PI+(upright?0:m<0?90:-90)
+ const words=lines.map((x,i)=>'<tspan x="0" y="'+((i-(lines.length-1)/2)*size*1.1+size*.35)+'"'+(i===2?' style="font-size:'+size*.75+'px"':'')+'>'+esc(x)+'</tspan>').join('')
+ s+='<g onclick="show('+person.i+')"><title>'+esc(person.name)+'</title><path fill="'+fill+'" stroke="#fbfaf5" stroke-width="3" d="'+path+'"/><text class=name text-anchor="middle" transform="translate('+point(r+W/2,m)+') rotate('+turn+')" style="font-size:'+size+'px">'+words+'</text></g>'
  draw(child,l+1,a,b,color);a=b
  })
  }
  draw(tree,0,-1.82,1.82,0)
- const initials=p.name.trim().split(/ +/).filter((x,i,a)=>!i||i===a.length-1).map(x=>x[0]).join('')
+ const first=p.words[0]||p.name
+ const choices=full.depth-1>3?'<div class=seg role=group aria-label="Generations shown">'+[[3,'3 generations'],[5,'5'],[0,'All']].map(([n,label])=>'<button aria-pressed="'+(generations===n)+'" onclick="generations='+n+';render()">'+label+'</button>').join('')+'</div>':''
  const toolbar='<footer class=tools>'+layoutButton()+'<button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><output id=scale>100%</output><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button><button class=fit onclick="magnify(0)">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'Fit</button></footer>'
- const box=depth===1?'-160 -82 320 164':[-R-6,-R-6,2*R+12,R+Math.max(75,.26*R)+14].join(' ')
- return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="68" fill="#254b40"/><text style="fill:white;font-size:38px" text-anchor="middle" y="12">'+esc(initials)+'</text></g></svg></div><center id=hint hidden>Zoom in to read names, or tap a section</center>'+(depth===1?'<center>No parents recorded</center>':'')+'<h3>'+(root===homeId?'Starting person':'Viewing')+' · '+depth+(depth===1?' generation':' generations')+'</h3>'+row(p)+relatives(p)
+ const box=!deep?'-180 -92 360 184':[-R-4,-R-4,2*R+8,R+Math.max(C+4,.26*R)+8].join(' ')
+ return toolbar+choices+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<center id=hint hidden>Zoom in to read names, or tap a section</center><h3>'+(root===homeId?'Starting person':'Viewing')+' · '+full.depth+(full.depth===1?' generation':' generations')+'</h3>'+row(p)+relatives(p)
 }
 const when=d=>{const m=d.toUpperCase().match(/(?:(\d{1,2}) )?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/);return m?('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3+1)*100+Number(m[1]||0):0}
 function timeline(all){
@@ -392,7 +432,10 @@ const kinds={All:null,Births:['BIRT','BAPM','CHR'],Marriages:['MARR','DIV'],Deat
 const list=all.filter(({e})=>!kinds[eventKind]||kinds[eventKind].includes(e.kind)).sort((x,y)=>{const a=year(x.e.date),b=year(y.e.date);return !a||!b?!a-!b:(newest?-1:1)*(a-b||when(x.e.date)-when(y.e.date))})
 const chips='<div class=seg role=group aria-label="Filter events">'+Object.keys(kinds).map(x=>'<button aria-pressed="'+(x==eventKind)+'" onclick="eventKind=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'
 const order='<button class=order onclick="newest=!newest;render()">'+(newest?'Newest first ↓':'Oldest first ↑')+'</button>'
-return chips+order+grouped(list,({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'?',({a,e})=>'<button class="row event" onclick="show('+a.i+')"><i class="c'+a.i%3+'" aria-hidden="true">'+esc(year(e.date)||'?')+'</i><span>'+esc(a.name.replace(/^\?+\s*/,'')||'Unknown')+'<b>'+esc(eventText(e))+'</b></span></button>')
+const body=grouped(list,({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'?',({a,e})=>'<button class="row event" onclick="show('+a.i+')"><i class="c'+a.i%3+'" aria-hidden="true">'+esc(year(e.date)||'?')+'</i><span>'+esc(a.name.replace(/^\?+\s*/,'')||'Unknown')+'<b>'+esc(eventText(e))+'</b></span></button>')
+const decades=[...new Set(list.map(({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'Not recorded'))]
+const picker='<select class=jump aria-label="Jump to decade" onchange="if(this.value!==\'\')jump(+this.value);this.value=\'\'"><option value="">Jump to…</option>'+decades.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>'
+return chips+'<div class=controls>'+picker+order+'</div>'+body.replace(/^<div class=index[\s\S]*?<\/div>/,'')
 }
 function upcoming(now=new Date){
 const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),found=new Map
@@ -413,12 +456,12 @@ return [...found.values()].sort((a,b)=>a.days-b.days)
 }
 function comingUp(){
 const list=upcoming()
-if(!list.length)return ''
+if(!list.length)return '<p>Nothing in the next 30 days.</p>'
 const died=p=>p.events.some(e=>e.kind=='DEAT'||e.kind=='BURI')
-return '<h3>Coming up · next 30 days</h3>'+(allComing?list:list.slice(0,5)).map(x=>{
+return '<h3>Next 30 days</h3>'+list.map(x=>{
 const when=x.days===0?'Today':x.days===1?'Tomorrow':x.next.toLocaleDateString('en-GB',{day:'numeric',month:'short'})
 const what=x.kind=='BIRT'?(died(x.p)||x.years>105?'Born '+x.years+' years ago':'Birthday · turns '+x.years):x.kind=='MARR'?x.years+' years since their wedding':'Remembering · '+x.years+' years'
-return '<button class="row event" onclick="show('+x.p.i+')"><i class="c'+x.p.i%3+'" aria-hidden="true">'+x.next.getDate()+'</i><span>'+esc(x.names.join(' & '))+'<b>'+esc(when+' · '+what)+'</b></span></button>'}).join('')+(list.length>5?'<button class=more onclick="allComing=!allComing;render()">'+(allComing?'Show fewer':'Show all '+list.length)+'</button>':'')
+return '<button class="row event" onclick="show('+x.p.i+')"><i class="c'+x.p.i%3+'" aria-hidden="true">'+x.next.getDate()+'</i><span>'+esc(x.names.join(' & '))+'<b>'+esc(when+' · '+what)+'</b></span></button>'}).join('')
 }
 function render(k=page){
 page=k;nav();$('q').parentElement.hidden=!picking&&k!=='Search'&&k!=='People';$('change').hidden=picking&&homeId===null
@@ -431,7 +474,7 @@ $('q').placeholder=picking?'Search for a name':k==='People'?'Search people':'Sea
 let p=people[root],html='',events=()=>people.flatMap(a=>a.events.map(e=>({a,e})))
 if(k=='Tree')html=fan()
 if(k=='People')html=picking?picker():directory()
-if(k=='Timeline')html=comingUp()+timeline(events())
+if(k=='Timeline')html='<div class=seg role=group aria-label="Timeline view">'+['History','Coming up'].map(x=>'<button aria-pressed="'+(x==timelineView)+'" onclick="timelineView=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'+(timelineView=='History'?timeline(events()):comingUp())
 if(k=='Search')html=norm($('q').value)?directory():'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(p=>row(p)).join('')+'<h3>Browse</h3><button class="row" onclick="places()">Places</button>'
 if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.place,(map.get(e.place)||new Set).add(a));html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary>'+esc(x)+' · '+l.size+'</summary>'+[...l].map(p=>btn(p)).join('')+'</details>').join('')}
 
