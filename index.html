@@ -150,9 +150,8 @@ header{padding-top:calc(env(safe-area-inset-top) + 20px)}.index{top:env(safe-are
 .bar+h1{margin-top:-6px}
 header button#help{float:right;width:40px;height:40px;min-height:40px;margin:2px 8px 0 0;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--tint);font-size:18px;font-weight:600}
 #panel .actions button:only-child{grid-column:1/-1}
-#panel h3.plain{margin-left:0}
 </style>
-<div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><button id=help aria-label="Help and privacy" onclick="help()" hidden>?</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
+<div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><button id=help aria-label="How to add to your home screen" onclick="help()" hidden>?</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -491,15 +490,10 @@ function labels(){
 let base=1,slices=[]
 // Visit counting (GoatCounter): screen names and profile ID numbers only, on the live site, unless switched off.
 let lastCounted=''
-const counting=()=>{try{return !localStorage.getItem('noCount')}catch{return true}}
 function count(path,event){
- if(location.hostname!=='zestybytes.github.io'||!counting()||path===lastCounted)return
+ if(location.hostname!=='zestybytes.github.io'||path===lastCounted)return
  lastCounted=path
  new Image().src='https://family-tree.goatcounter.com/count?p='+encodeURIComponent(path)+(event?'&e=true':'')+'&rnd='+Math.random().toString(36).slice(2)
-}
-function toggleCount(){
- try{if(counting())localStorage.setItem('noCount','1');else localStorage.removeItem('noCount')}catch{}
- $('panel').close();help()
 }
 // Home screen help sits behind the ? button, on phones still using the browser.
 let installPrompt=null
@@ -507,11 +501,10 @@ const agent=navigator.userAgent
 const device=/iPhone|iPad|iPod/.test(agent)||/Macintosh/.test(agent)&&navigator.maxTouchPoints>1?'ios':/Android/.test(agent)?'android':''
 function installed(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}
 function help(){
- const d=$('panel'),ios=device==='ios',phone=device&&!installed()
+ const d=$('panel'),ios=device==='ios'
  const steps=ios?'Tap <b>Share</b> (it may be under <b>•••</b>), then <b>Add to Home Screen</b>.':installPrompt?'Tap <b>Install</b> to open it like any other app.':'Tap your browser’s <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>.'
- const install=phone?'<p>'+steps+'</p><p class=subtitle>If you opened this inside another app, open it in '+(ios?'Safari':'Chrome')+' first.</p>'+(installPrompt?'<div class=actions><button class=on onclick="install()">Install</button></div>':''):''
- const privacy='<h3 class=plain>Visit counting</h3><p class=subtitle>This app uses GoatCounter to count visits and which screens and profiles are opened. It sends no names or search words and sets no cookies.</p><div class=actions><button onclick="toggleCount()">'+(counting()?'Don’t count my visits':'Count my visits again')+'</button></div>'
- d.innerHTML='<div class=bar><span></span><button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div><h1 id=profileName tabindex=-1>'+(phone?'Add to your home screen':'About this app')+'</h1>'+install+privacy
+ const install='<p>'+steps+'</p><p class=subtitle>If you opened this inside another app, open it in '+(ios?'Safari':'Chrome')+' first.</p>'+(installPrompt?'<div class=actions><button class=on onclick="install()">Install</button></div>':'')
+ d.innerHTML='<div class=bar><span></span><button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div><h1 id=profileName tabindex=-1>Add to your home screen</h1>'+install
  trail=[]
  if(!d.open)d.showModal()
  d.scrollTop=0;$('profileName').focus({preventScroll:true})
@@ -599,7 +592,7 @@ page=k;nav();$('q').parentElement.hidden=!picking&&k!=='People';$('change').hidd
 const saved=people[homeId]
 const firstName=saved?.name.trim().replace(/^\?+\s*/, '').split(/\s+/)[0]
 const initials=saved?.words.length?saved.words[0][0]+(saved.words.length>1?saved.words.at(-1)[0]:''):''
-$('help').hidden=picking
+$('help').hidden=picking||!device||installed()
 if(!picking)count('/'+(k==='Tree'?'home':k.toLowerCase()))
 $('change').classList.toggle('avatar',!picking)
 $('change').innerHTML=picking?'Cancel':initials?esc(initials.toUpperCase()):icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')
