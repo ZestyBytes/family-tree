@@ -130,6 +130,8 @@ footer.tools{position:static}
 header button#change.avatar{width:40px;height:40px;min-height:40px;padding:0;margin:2px 0 0;justify-content:center;border-radius:50%;background:var(--tint);color:#fff;font-size:14px;font-weight:600}
 header button#change.avatar svg{width:22px;height:22px}
 #stage text,#stage text.name{font-weight:300;letter-spacing:.1px;fill:#0f2e2c}#stage text .when{fill:#4d6660}#stage g:last-child text{fill:#fff;font-weight:400}
+#stage{overscroll-behavior:auto}
+#out .tools #scale{width:auto;min-width:56px;padding:0;background:transparent;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -356,24 +358,29 @@ let automatic=false
 function openChart(){
  const stage=$('stage')
  if(!stage)return
- zoom=1
+ const svg=stage.querySelector('svg'),box=svg.viewBox.baseVal,near=1068
+ base=Math.max(1,box.width/near)
+ stage.style.height=Math.round(stage.clientWidth*Math.min(box.height/box.width,.68))+'px'
+ zoom=base
  magnify(1)
  automatic=true
+ const k=svg.getBoundingClientRect().width/box.width
  stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2
- stage.scrollTop=0
+ stage.scrollTop=base>1?(-196-box.y)*k-stage.clientHeight/2:0
 }
 window.addEventListener('resize',()=>{if(automatic)openChart()})
 function magnify(factor){
  automatic=false
  const a=$('stage'),svg=a.querySelector('svg')
  const x=(a.scrollLeft+a.clientWidth/2)/a.scrollWidth,y=(a.scrollTop+a.clientHeight/2)/a.scrollHeight
- zoom=factor?Math.max(1,Math.min(16,zoom*factor)):1
+ zoom=factor?Math.max(1,Math.min(16*base,zoom*factor)):1
  svg.style.width=(100*zoom)+'%'
+ svg.style.marginTop=Math.max(0,(a.clientHeight-svg.getBoundingClientRect().height)/2)+'px'
  a.scrollLeft=x*a.scrollWidth-a.clientWidth/2
  a.scrollTop=y*a.scrollHeight-a.clientHeight/2
  $('minus').disabled=zoom<=1
- $('plus').disabled=zoom>=16
- $('scale').textContent=Math.round(zoom*100)+'%'
+ $('plus').disabled=zoom>=16*base
+ $('scale').textContent=Math.round(zoom/base*100)+'%'
  labels()
 }
 // Names keep the same size on screen at every zoom; a fuller form appears once it fits.
@@ -405,12 +412,11 @@ function labels(){
   t.innerHTML=best.lines.map((x,i)=>'<tspan x="0" y="'+((i-(n-1)/2)*size*1.15+size*.35)+'"'+(isDate(x)?' class=when style="font-size:'+size*.84+'px"':'')+'>'+esc(x)+'</tspan>').join('')
  }
 }
-let generations=3,slices=[]
-function trim(node,n){return {p:node.p,branches:n?node.branches.map(b=>trim(b,n-1)):[]}}
+let base=1,slices=[]
 function fan(){
  const full=ancestry(people[root]),p=full.p
  if(listMode)return generationList(full)
- const tree=generations?trim(full,generations):full
+ const tree=full
  const levels=n=>n.branches.length?1+Math.max(...n.branches.map(levels)):0
  const deep=levels(tree),C=80,W=150,R=C+W*deep,point=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].join(',')
  const leaves=n=>Math.max(1,n.branches.reduce((v,b)=>v+leaves(b),0))
@@ -421,7 +427,7 @@ function fan(){
  let a=start
  const total=node.branches.reduce((v,b)=>v+Math.sqrt(leaves(b)),0)
  node.branches.forEach((child,j)=>{
- const span=(end-start)*(deep<=3?1/node.branches.length:Math.sqrt(leaves(child))/total),b=a+span,m=(a+b)/2
+ const span=(end-start)*(l<3?1/node.branches.length:Math.sqrt(leaves(child))/total),b=a+span,m=(a+b)/2
  const r=C+W*l,t=r+W,person=child.p,color=l===0?j*2:l===1?(shade+j)%palette.length:shade
  const fill='hsl('+palette[color]+', '+(color===2?70:43)+'%, '+Math.min(88,66+l*3+(j%2)*4)+'%)'
  const big=+(span>Math.PI)
@@ -437,10 +443,9 @@ function fan(){
  }
  draw(tree,0,-1.82,1.82,0)
  const first=p.words[0]||p.name
- const choices=full.depth-1>3?'<div class=seg role=group aria-label="Generations shown">'+[[3,'3 generations'],[5,'5'],[0,'All']].map(([n,label])=>'<button aria-pressed="'+(generations===n)+'" onclick="generations='+n+';render()">'+label+'</button>').join('')+'</div>':''
- const toolbar='<footer class=tools>'+layoutButton()+'<button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><output id=scale>100%</output><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button><button class=fit onclick="magnify(0)">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'Fit</button></footer>'
+ const toolbar='<footer class=tools>'+layoutButton()+'<button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><button id=scale aria-label="Reset zoom" onclick="openChart()">100%</button><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button><button class=fit onclick="magnify(0)">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'Fit</button></footer>'
  const box=!deep?'-180 -92 360 184':[-R-4,-R-4,2*R+8,R+Math.max(C+4,.26*R)+8].join(' ')
- return toolbar+choices+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<h3>'+(root===homeId?'Starting person':'Viewing')+' · '+full.depth+(full.depth===1?' generation':' generations')+'</h3>'+row(p)+relatives(p)
+ return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<h3>'+(root===homeId?'Starting person':'Viewing')+' · '+full.depth+(full.depth===1?' generation':' generations')+'</h3>'+row(p)+relatives(p)
 }
 const when=d=>{const m=d.toUpperCase().match(/(?:(\d{1,2}) )?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/);return m?('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3+1)*100+Number(m[1]||0):0}
 function timeline(all){
