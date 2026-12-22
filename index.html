@@ -134,6 +134,8 @@ header button#change.avatar svg{width:22px;height:22px}
 #out .tools #scale{width:auto;min-width:56px;padding:0;background:transparent;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
 #out footer.tools{justify-content:flex-end;gap:4px;padding:4px 0}
 #out .tools button{height:36px;width:36px;min-height:36px}#out .tools #scale{height:36px;width:auto}
+#stage g[data-l]{transition:opacity .3s}
+#stage{-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent),linear-gradient(to bottom,transparent,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent),linear-gradient(to bottom,transparent,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent);mask-composite:intersect}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -359,30 +361,74 @@ let automatic=false
 function openChart(){
  const stage=$('stage')
  if(!stage)return
- const svg=stage.querySelector('svg'),box=svg.viewBox.baseVal,near=1068
+ const svg=stage.querySelector('svg'),box=svg.viewBox.baseVal,near=1180
  base=Math.max(1,box.width/near)
  stage.style.height=Math.round(stage.clientWidth*Math.min(box.height/box.width,.68))+'px'
- zoom=base
- magnify(1)
+ cancelAnimationFrame(gliding)
+ revealed=0
+ stage.scrollLeft=stage.scrollTop=0
+ frame(base)
  automatic=true
+ stage.onscroll=edges
  const k=svg.getBoundingClientRect().width/box.width
  stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2
  stage.scrollTop=base>1?(-196-box.y)*k-stage.clientHeight/2:0
+ edges()
 }
 window.addEventListener('resize',()=>{if(automatic)openChart()})
+// Zoom glides; generations beyond the third fade in as you pull back and then stay.
+let revealed=0,gliding=0
 function magnify(factor){
  automatic=false
+ const from=zoom,to=factor?Math.max(1,Math.min(16*base,zoom*factor)):1
+ cancelAnimationFrame(gliding)
+ if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches)return frame(to)
+ const began=performance.now()
+ const step=now=>{
+  if(!$('stage'))return
+  const t=Math.min(1,Math.max(0,(now-began)/260)),ease=1-(1-t)**3
+  frame(from*(to/from)**ease)
+  if(t<1)gliding=requestAnimationFrame(step)
+ }
+ gliding=requestAnimationFrame(step)
+}
+function frame(value){
  const a=$('stage'),svg=a.querySelector('svg')
  const x=(a.scrollLeft+a.clientWidth/2)/a.scrollWidth,y=(a.scrollTop+a.clientHeight/2)/a.scrollHeight
- zoom=factor?Math.max(1,Math.min(16*base,zoom*factor)):1
+ zoom=value
  svg.style.width=(100*zoom)+'%'
  svg.style.marginTop=Math.max(0,(a.clientHeight-svg.getBoundingClientRect().height)/2)+'px'
  a.scrollLeft=x*a.scrollWidth-a.clientWidth/2
  a.scrollTop=y*a.scrollHeight-a.clientHeight/2
- $('minus').disabled=zoom<=1
- $('plus').disabled=zoom>=16*base
+ $('minus').disabled=zoom<=1.001
+ $('plus').disabled=zoom>=16*base-.001
  $('scale').textContent=Math.round(zoom/base*100)+'%'
+ layers()
  labels()
+ edges()
+}
+function layers(){
+ const a=$('stage'),svg=a.querySelector('svg')
+ if(zoom<base*.999)revealed=Math.max(revealed,a.clientWidth/2/(svg.getBoundingClientRect().width/svg.viewBox.baseVal.width))
+ for(const g of svg.querySelectorAll('g[data-l]')){
+  const l=Number(g.dataset.l)
+  if(l<3)continue
+  let seen=Math.max(0,Math.min(1,(revealed-80-150*l)/90))
+  if(l===3)seen=Math.max(seen,.22)
+  g.style.opacity=seen
+  g.style.pointerEvents=seen<.5?'none':''
+ }
+ a.style.overflow=!revealed&&zoom<=base*1.001?'hidden':'auto'
+}
+// Soften any side the chart carries on past.
+function edges(){
+ const a=$('stage')
+ if(!a)return
+ const fade=more=>Math.max(0,Math.min(22,more))+'px'
+ a.style.setProperty('--fl',fade(a.scrollLeft))
+ a.style.setProperty('--fr',fade(a.scrollWidth-a.clientWidth-a.scrollLeft))
+ a.style.setProperty('--ft',fade(a.scrollTop))
+ a.style.setProperty('--fb',fade(a.scrollHeight-a.clientHeight-a.scrollTop))
 }
 // Names keep the same size on screen at every zoom; a fuller form appears once it fits.
 function labels(){
@@ -438,7 +484,7 @@ function fan(){
  const full=last?[first,last]:[first]
  const short=last?first[0]+'. '+last:first
  slices.push({m,arc:span*(r+W/2),forms:[dates?[...full,dates]:full,full],short:dates?[short,dates]:[short]})
- s+='<g onclick="show('+person.i+')"><title>'+esc(person.name)+'</title><path fill="'+fill+'" stroke="#fbfaf5" stroke-width="1" vector-effect="non-scaling-stroke" d="'+path+'"/><text class=name text-anchor="middle" data-n="'+(slices.length-1)+'" data-at="'+point(r+W/2,m)+'"></text></g>'
+ s+='<g data-l="'+l+'" onclick="show('+person.i+')"><title>'+esc(person.name)+'</title><path fill="'+fill+'" stroke="#fbfaf5" stroke-width="1" vector-effect="non-scaling-stroke" d="'+path+'"/><text class=name text-anchor="middle" data-n="'+(slices.length-1)+'" data-at="'+point(r+W/2,m)+'"></text></g>'
  draw(child,l+1,a,b,color);a=b
  })
  }
