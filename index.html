@@ -146,6 +146,8 @@ dialog h1{margin-bottom:2px}#profileName:focus,#profileName:focus-visible{outlin
 #statusbar{position:fixed;inset:0 0 auto 0;height:max(env(safe-area-inset-top),12px);background:#f4f3ee;z-index:20}
 header{padding-top:calc(env(safe-area-inset-top) + 20px)}.index{top:env(safe-area-inset-top)!important}#out h3.group{scroll-margin-top:calc(58px + env(safe-area-inset-top))}
 .caption{margin:6px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+#panel .actions{grid-template-columns:repeat(3,1fr)}#panel .actions .share{grid-column:auto}#panel .actions button{padding:0 4px;font-size:14px}
+.bar+h1{margin-top:-6px}
 </style>
 <div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -220,13 +222,13 @@ function picker(){
 function browseAll(){limit=30;$('out').innerHTML=directory()}
 function nav(){
  $('menu').hidden=picking
- $('menu').innerHTML=pages.map((x,i)=>'<button '+(page===x?'aria-current="page" class="on"':'')+' onclick="go('+i+')">'+icon(i===0?'M3 11l9-8 9 8v10h-6v-7H9v7H3z':i===4?'M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0':icons[i])+(i===0?'Home':x)+'</button>').join('')
+ $('menu').innerHTML=pages.map((x,i)=>'<button '+(page===x?'aria-current="page" class="on"':'')+' onclick="go('+i+')">'+icon(i===0?'M3 11l9-8 9 8v10h-6v-7H9v7H3z':i===3?'M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0':icons[i])+(i===0?'Home':x)+'</button>').join('')
 }
 
 icons[3]='M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
-const pages=['Tree','People','Timeline','Search','Places']
+const pages=['Tree','People','Timeline','Places']
 function go(i){if(i===0)return resetTree()
- remember();picking=false;$('q').value='';limit=20;render(pages[i]);record();scrollTo(0,0);if(i===3)$('q').focus();else $('out').focus({preventScroll:true})}
+ remember();picking=false;$('q').value='';limit=20;render(pages[i]);record();scrollTo(0,0);$('out').focus({preventScroll:true})}
 let listMode=false
 let ready=false,restoring=false
 function remember(){if(ready&&!restoring&&history.state&&!history.state.trail.length)history.replaceState({...history.state,q:$('q').value,y:scrollY},'')}
@@ -354,10 +356,10 @@ function show(i,again=false){
  const p=people[i],d=$('panel')
  $('q').blur()
  if(!d.open&&!again)trail=[]
- const bar='<div class=bar>'+(trail.length?'<button onclick="history.back()">‹ Back</button>':'<small>Family tree</small>')+'<button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div>'
+ const bar='<div class=bar>'+(trail.length?'<button onclick="history.back()">‹ Back</button>':'<span></span>')+'<button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div>'
  const name=esc(p.name)+(i===492?' (Anne)':'')
  const dates=life(p).trim().replace(/^– /,'Died ').replace(/ –$/,'').replace(/^–$/,'')
- const actions='<div class=actions><button class=on onclick="center('+i+')">View tree</button><button onclick="saveHome('+i+')">'+(i===homeId?'Starting person':'Start here')+'</button><button class=share onclick="share('+i+')">Share</button></div>'
+ const actions='<div class=actions><button class=on onclick="center('+i+')">View tree</button><button onclick="saveHome('+i+')">'+(i===homeId?'✓ Home':'Start here')+'</button><button class=share onclick="share('+i+')">Share</button></div>'
  const titles=i===492?['Growing up in Zeist','','From Surabaya to the Netherlands','Life in England']:[]
  const story=p.notes?'<section class=bio><h3>Family memories</h3>'+p.notes.split('\n\n').map((t,j)=>(titles[j]?'<h4>'+titles[j]+'</h4>':'')+'<p>'+esc(t)+'</p>').join('')+'<cite>Dutch family history · '+(i===563?'David’s recollections, 2022, p. 2':'Emmy’s conversation, 25 January 2023, and David’s recollections, 2022, pp. 1–2')+'</cite></section>':''
  const facts=lifeEvents(p)
@@ -504,7 +506,7 @@ function fan(){
  const first=p.words[0]||p.name
  const toolbar='<footer class=tools><button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><button id=scale aria-label="Reset zoom" onclick="openChart()">100%</button><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button></footer>'
  const box=!deep?'-180 -92 360 184':[-R-4,-R-4,2*R+8,R+Math.max(C+4,.26*R)+8].join(' ')
- return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<p class=caption>'+esc((root===homeId?'':first+'’s tree · ')+full.depth+(full.depth===1?' generation':' generations'))+'</p>'+relatives(p)
+ return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<p class=caption>'+esc((root===homeId?'':first+'’s tree · ')+full.depth+(full.depth===1?' generation':' generations'))+'</p>'+relatives(p)+'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(a=>row(a)).join('')
 }
 const when=d=>{const m=d.toUpperCase().match(/(?:(\d{1,2}) )?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/);return m?('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3+1)*100+Number(m[1]||0):0}
 function timeline(all){
@@ -544,7 +546,7 @@ const what=x.kind=='BIRT'?(died(x.p)||x.years>105?'Born '+x.years+' years ago':'
 return '<button class="row event" onclick="show('+x.p.i+')"><i class="c'+x.p.i%3+'" aria-hidden="true">'+x.next.getDate()+'</i><span>'+esc(x.names.join(' & '))+'<b>'+esc(when+' · '+what)+'</b></span></button>'}).join('')
 }
 function render(k=page){
-page=k;nav();$('q').parentElement.hidden=!picking&&k!=='Search'&&k!=='People';$('change').hidden=picking&&homeId===null
+page=k;nav();$('q').parentElement.hidden=!picking&&k!=='People';$('change').hidden=picking&&homeId===null
 const saved=people[homeId]
 const firstName=saved?.name.trim().replace(/^\?+\s*/, '').split(/\s+/)[0]
 const initials=saved?.words.length?saved.words[0][0]+(saved.words.length>1?saved.words.at(-1)[0]:''):''
@@ -552,12 +554,11 @@ $('change').classList.toggle('avatar',!picking)
 $('change').innerHTML=picking?'Cancel':initials?esc(initials.toUpperCase()):icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')
 $('change').setAttribute('aria-label',picking?'Cancel':'Choose starting person, currently '+saved?.name)
 $('change').onclick=picking?()=>center(root):choose
-$('q').placeholder=picking?'Search for a name':k==='People'?'Search people':'Search by name, place or year'
+$('q').placeholder=picking?'Search for a name':k==='People'?'Search name, place or year':'Search by name, place or year'
 let p=people[root],html='',events=()=>people.flatMap(a=>a.events.map(e=>({a,e})))
 if(k=='Tree')html=fan()
 if(k=='People')html=picking?picker():directory()
 if(k=='Timeline')html='<div class=seg role=group aria-label="Timeline view">'+['History','Coming up'].map(x=>'<button aria-pressed="'+(x==timelineView)+'" onclick="timelineView=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'+(timelineView=='History'?timeline(events()):comingUp())
-if(k=='Search')html=norm($('q').value)?directory():'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(p=>row(p)).join('')
 if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.place,(map.get(e.place)||new Set).add(a));html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary><span>'+esc(x.split(',')[0])+'<b>'+esc(x.split(',').slice(1).join(',').trim())+'</b></span><em>'+l.size+'</em></summary>'+[...l].map(p=>btn(p)).join('')+'</details>').join('')}
 
 
@@ -593,7 +594,7 @@ const release=cancelled=>{
 }
 sheet.addEventListener('touchend',()=>release(false))
 sheet.addEventListener('touchcancel',()=>release(true))
-$('q').oninput=()=>{limit=20;render(picking||page==='People'?'People':'Search');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree();history.replaceState({page,root,trail:[],q:'',y:0},'');ready=true;openLink();addEventListener('hashchange',openLink)
+$('q').oninput=()=>{limit=20;render('People');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree();history.replaceState({page,root,trail:[],q:'',y:0},'');ready=true;openLink();addEventListener('hashchange',openLink)
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js')
 let lastTap,firstTouch
 document.addEventListener('touchstart',e=>{
