@@ -96,6 +96,7 @@ dialog{padding:0 16px calc(24px + env(safe-area-inset-bottom));border:0;border-r
 .bar{border:0;padding:8px 0}.bar small{margin:0}
 #panel .bar button{width:auto;min-width:var(--h);padding:0 12px;background:var(--fill);color:var(--tint)}#panel .bar button:last-child{width:var(--h);padding:0;border-radius:50%;font-size:24px}
 dialog h1{font:700 28px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;margin:8px 0}
+#panel .actions .share{grid-column:1/-1}
 .relation,.bio{background:var(--card);border-radius:var(--r)}.bio{margin-top:16px;padding:16px;border:0}#panel .bio h3{margin:0 0 12px}
 #out .row>span,#panel .row>span{flex:1}
 #out .row::after,#panel .row::after{margin-left:auto}
@@ -113,7 +114,7 @@ people=[{"i": 0, "name": "Ian David Bassett", "events": [], "parents": [563, 492
 const norm=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 const icons=['M12 20V11M6 7v4h12V7M3 3h6v4H3zM15 3h6v4h-6zM9 16h6v5H9z','M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21a8 7 0 0 1 16 0M18 5q6 3 0 7M19 15q4 2 3 6','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2','M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M3 3h18v18H3zM3 18l6-7 5 5 3-3 4 4M17 7h-2v2h2z','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15']
 function icon(d){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'}
-let sortBy='Surname',eventKind='All',newest=true,trail=[]
+let sortBy='Surname',eventKind='All',newest=true,allComing=false,trail=[]
 for(let p of people){
 p.place=p.events.find(e=>e.kind=='BIRT')?.place||p.events.find(e=>e.place)?.place||''
 p.born=p.events.find(e=>e.kind=='BIRT')?.date.match(/[0-9]{4}/ )?.[0]
@@ -261,6 +262,22 @@ for(const a of p.partners){const r=a&&blood(home,a);if(r)return 'Partner of '+(r
 for(const a of home.partners){const r=a&&blood(a,p);if(r)return r.word+' of '+who+'partner, '+a.name}
 return ''
 }
+const link=i=>location.href.split('#')[0]+'#person='+i+'&name='+encodeURIComponent(people[i].name)
+async function share(i){
+const url=link(i),button=document.querySelector('.share')
+try{
+if(navigator.share)await navigator.share({title:people[i].name+' · Family Tree',url})
+else{await navigator.clipboard.writeText(url);button.textContent='Link copied'}
+}catch(e){if(e.name!=='AbortError')prompt('Copy this link',url)}
+}
+function openLink(){
+const q=new URLSearchParams(location.hash.slice(1)),name=q.get('name')
+if(!q.has('person'))return
+let i=Number(q.get('person'))
+if(!people[i]||name&&people[i].name!==name)i=people.findIndex(p=>p.name===name)
+history.replaceState(history.state,'',location.pathname+location.search)
+if(people[i])show(i)
+}
 function show(i,again=false){
  const p=people[i],d=$('panel')
  $('q').blur()
@@ -268,7 +285,7 @@ function show(i,again=false){
  const bar='<div class=bar>'+(trail.length?'<button onclick="history.back()">‹ Back</button>':'<small>Family tree</small>')+'<button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div>'
  const name=esc(p.name)+(i===492?' (Anne)':'')
  const dates=life(p).trim().replace(/^– /,'Died ').replace(/ –$/,'').replace(/^–$/,'')
- const actions='<div class=actions><button class=on onclick="center('+i+')">View tree</button><button onclick="saveHome('+i+')">'+(i===homeId?'Starting person':'Start here')+'</button></div>'
+ const actions='<div class=actions><button class=on onclick="center('+i+')">View tree</button><button onclick="saveHome('+i+')">'+(i===homeId?'Starting person':'Start here')+'</button><button class=share onclick="share('+i+')">Share</button></div>'
  const titles=i===492?['Growing up in Zeist','','From Surabaya to the Netherlands','Life in England']:[]
  const story=p.notes?'<section class=bio><h3>Family memories</h3>'+p.notes.split('\n\n').map((t,j)=>(titles[j]?'<h4>'+titles[j]+'</h4>':'')+'<p>'+esc(t)+'</p>').join('')+'<cite>Dutch family history · '+(i===563?'David’s recollections, 2022, p. 2':'Emmy’s conversation, 25 January 2023, and David’s recollections, 2022, pp. 1–2')+'</cite></section>':''
  const facts=p.events.length?'<h3>Life events</h3>'+p.events.map(e=>'<p>'+eventText(e)+'</p>').join(''):''
@@ -284,14 +301,11 @@ let automatic=false
 function openChart(){
  const stage=$('stage')
  if(!stage)return
- const box=stage.querySelector('svg').viewBox.baseVal
- // Scale the inner rings for reading, leaving room for both parents.
- const target=Math.min(.85,stage.clientWidth/420,innerHeight*.65/310)
- zoom=Math.max(1,box.width*target/stage.clientWidth)
+ zoom=1
  magnify(1)
  automatic=true
  stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2
- stage.scrollTop=-box.y/box.height*stage.scrollHeight-stage.clientHeight*.83
+ stage.scrollTop=0
 }
 window.addEventListener('resize',()=>{if(automatic)openChart()})
 function magnify(factor){
@@ -343,6 +357,32 @@ const chips='<div class=seg role=group aria-label="Filter events">'+Object.keys(
 const order='<button class=order onclick="newest=!newest;render()">'+(newest?'Newest first ↓':'Oldest first ↑')+'</button>'
 return chips+order+grouped(list,({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'?',({a,e})=>'<button class="row event" onclick="show('+a.i+')"><i aria-hidden="true">'+esc(year(e.date)||'?')+'</i><span>'+esc(a.name.replace(/^\?+\s*/,'')||'Unknown')+'<b>'+esc(eventText(e))+'</b></span></button>')
 }
+function upcoming(now=new Date){
+const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),found=new Map
+const labels={BIRT:'Birthday',MARR:'Wedding anniversary',DEAT:'Remembering'}
+for(const p of people)for(const e of p.events){
+const m=(e.date||'').trim().toUpperCase().match(/^(\d{1,2}) (JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) (\d{4})$/)
+if(!m||!labels[e.kind])continue
+const month='JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3
+let next=new Date(today.getFullYear(),month,+m[1])
+if(next<today)next=new Date(today.getFullYear()+1,month,+m[1])
+const days=Math.round((next-today)/864e5),years=next.getFullYear()-m[3]
+if(days>30||years<1)continue
+const key=e.kind+e.date+(e.kind=='MARR'?e.place:p.i)
+if(found.has(key))found.get(key).names.push(p.name)
+else found.set(key,{p,names:[p.name],days,next,years,label:labels[e.kind],kind:e.kind})
+}
+return [...found.values()].sort((a,b)=>a.days-b.days)
+}
+function comingUp(){
+const list=upcoming()
+if(!list.length)return ''
+const died=p=>p.events.some(e=>e.kind=='DEAT'||e.kind=='BURI')
+return '<h3>Coming up · next 30 days</h3>'+(allComing?list:list.slice(0,5)).map(x=>{
+const when=x.days===0?'Today':x.days===1?'Tomorrow':x.next.toLocaleDateString('en-GB',{day:'numeric',month:'short'})
+const what=x.kind=='BIRT'?(died(x.p)||x.years>105?'Born '+x.years+' years ago':'Birthday · turns '+x.years):x.kind=='MARR'?x.years+' years since their wedding':'Remembering · '+x.years+' years'
+return '<button class="row event" onclick="show('+x.p.i+')"><i aria-hidden="true">'+x.next.getDate()+'</i><span>'+esc(x.names.join(' & '))+'<b>'+esc(when+' · '+what)+'</b></span></button>'}).join('')+(list.length>5?'<button class=more onclick="allComing=!allComing;render()">'+(allComing?'Show fewer':'Show all '+list.length)+'</button>':'')
+}
 function render(k=page){
 page=k;nav();$('q').parentElement.hidden=!picking&&k!=='Search'&&k!=='People';$('change').hidden=picking&&homeId===null
 const saved=people[homeId]
@@ -354,7 +394,7 @@ $('q').placeholder=picking?'Search for a name':k==='People'?'Search people':'Sea
 let p=people[root],html='',events=()=>people.flatMap(a=>a.events.map(e=>({a,e})))
 if(k=='Tree')html=fan()
 if(k=='People')html=picking?picker():directory()
-if(k=='Timeline')html=timeline(events())
+if(k=='Timeline')html=comingUp()+timeline(events())
 if(k=='Search')html=norm($('q').value)?directory():'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(p=>row(p)).join('')+'<h3>Browse</h3><button class="row" onclick="places()">Places</button>'
 if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.place,(map.get(e.place)||new Set).add(a));html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary>'+esc(x)+' · '+l.size+'</summary>'+[...l].map(p=>btn(p)).join('')+'</details>').join('')}
 
@@ -374,7 +414,8 @@ else{$('panel').close();if(moved)scrollTo(0,state.y)}
 restoring=false
 })
 $('panel').addEventListener('close',()=>{const n=history.state?.trail.length;if(n&&!$('panel').open)history.go(-n)})
-$('q').oninput=()=>{limit=20;render(picking||page==='People'?'People':'Search');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree();history.replaceState({page,root,trail:[],q:'',y:0},'');ready=true
+$('q').oninput=()=>{limit=20;render(picking||page==='People'?'People':'Search');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree();history.replaceState({page,root,trail:[],q:'',y:0},'');ready=true;openLink();addEventListener('hashchange',openLink)
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js')
 let lastTap,firstTouch
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1||e.target.closest('input,select,textarea,[contenteditable]')){lastTap=firstTouch=null;return}
