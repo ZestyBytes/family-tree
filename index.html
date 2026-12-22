@@ -380,21 +380,24 @@ function openChart(){
  stage.style.height=Math.round(stage.clientWidth*Math.min(box.height/box.width,.68))+'px'
  cancelAnimationFrame(gliding)
  revealed=0
+ panned=false
+ stage.ontouchmove=stage.onwheel=()=>panned=true
  stage.scrollLeft=stage.scrollTop=0
  frame(base)
  automatic=true
  stage.onscroll=edges
- const k=svg.getBoundingClientRect().width/box.width
- stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2
- stage.scrollTop=base>1?(-196-box.y)*k-stage.clientHeight/2:0
  edges()
 }
 window.addEventListener('resize',()=>{if(automatic)openChart()})
 // Zoom glides; generations beyond the third fade in as you pull back and then stay.
-let revealed=0,gliding=0
+let revealed=0,gliding=0,panned=false
 function magnify(factor){
  automatic=false
- const from=zoom,to=factor?Math.max(1,Math.min(16*base,zoom*factor)):1
+ const from=zoom
+ let to=factor?Math.max(1,Math.min(16*base,zoom*factor)):1
+ // stop at the opening view instead of stepping just past it
+ if(factor>1&&from<base*.999&&to>base*.9||factor&&factor<1&&from>base*1.001&&to<base*1.1)to=base
+ if(to<=base*1.001)panned=false
  cancelAnimationFrame(gliding)
  if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches)return frame(to)
  const began=performance.now()
@@ -412,14 +415,22 @@ function frame(value){
  zoom=value
  svg.style.width=(100*zoom)+'%'
  svg.style.marginTop=Math.max(0,(a.clientHeight-svg.getBoundingClientRect().height)/2)+'px'
- a.scrollLeft=x*a.scrollWidth-a.clientWidth/2
- a.scrollTop=y*a.scrollHeight-a.clientHeight/2
+ if(panned){
+  a.scrollLeft=x*a.scrollWidth-a.clientWidth/2
+  a.scrollTop=y*a.scrollHeight-a.clientHeight/2
+ }else settle(a,svg)
  $('minus').disabled=zoom<=1.001
  $('plus').disabled=zoom>=16*base-.001
  $('scale').textContent=Math.round(zoom/base*100)+'%'
  layers()
  labels()
  edges()
+}
+function settle(a,svg){
+ const box=svg.viewBox.baseVal
+ a.scrollLeft=(a.scrollWidth-a.clientWidth)/2
+ // 196 units is how far above the centre circle the opening view is focused
+ a.scrollTop=base>1?-box.y*svg.getBoundingClientRect().width/box.width-196*a.clientWidth/1180-a.clientHeight/2:0
 }
 function layers(){
  const a=$('stage'),svg=a.querySelector('svg')
