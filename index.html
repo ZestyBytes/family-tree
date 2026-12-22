@@ -163,7 +163,22 @@ function ancestry(p,seen=new Set()){
  const branches=p.parents.filter(a=>a&&!next.has(a)).map(a=>ancestry(a,next))
  return {p,branches,depth:1+Math.max(0,...branches.map(a=>a.depth)),weight:Math.max(1,branches.reduce((v,a)=>v+a.weight,0))}
 }
+let automatic=false
+function openChart(){
+ const stage=$('stage')
+ if(!stage)return
+ const box=stage.querySelector('svg').viewBox.baseVal
+ // Scale the inner rings for reading, leaving room for both parents.
+ const target=Math.min(.85,stage.clientWidth/420,innerHeight*.65/310)
+ zoom=Math.max(1,box.width*target/stage.clientWidth)
+ magnify(1)
+ automatic=true
+ stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2
+ stage.scrollTop=-box.y/box.height*stage.scrollHeight-stage.clientHeight*.83
+}
+window.addEventListener('resize',()=>{if(automatic)openChart()})
 function magnify(factor){
+ automatic=false
  const a=$('stage'),svg=a.querySelector('svg')
  const x=(a.scrollLeft+a.clientWidth/2)/a.scrollWidth,y=(a.scrollTop+a.clientHeight/2)/a.scrollHeight
  zoom=factor?Math.max(1,Math.min(16,zoom*factor)):1
@@ -220,7 +235,7 @@ if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.p
 
 
 $('out').innerHTML=(['Tree','People','Search'].includes(k)?'':'<h2>'+k+'</h2>')+(html||'No records for this view.')
-if(k=='Tree'&&!listMode)magnify(0)
+if(k=='Tree'&&!listMode)openChart()
 }
 $('q').oninput=()=>{limit=20;render(picking?'People':'Search');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree()
 let lastTap,firstTouch
