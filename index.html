@@ -136,6 +136,12 @@ header button#change.avatar svg{width:22px;height:22px}
 #out .tools button{height:36px;width:36px;min-height:36px}#out .tools #scale{height:36px;width:auto}
 #stage g[data-l]{transition:opacity .3s}
 #stage{-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent),linear-gradient(to bottom,transparent,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent),linear-gradient(to bottom,transparent,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent);mask-composite:intersect}
+#out details{margin:0;padding:0;border:0;border-radius:0;border-bottom:1px solid var(--sep);background:var(--card);overflow:hidden}
+#out h2+details{border-radius:var(--r) var(--r) 0 0}#out details:last-of-type{border-radius:0 0 var(--r) var(--r);border:0}
+#out summary{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px;list-style:none;cursor:pointer}#out summary::-webkit-details-marker{display:none}
+summary span{flex:1;font-size:17px;font-weight:600}summary b{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+summary em{font-style:normal;color:var(--muted);font-size:15px}summary::after{content:'›';font-size:22px;color:var(--muted);transition:transform .2s}details[open] summary::after{transform:rotate(90deg)}
+#out details .row{padding-left:32px;border-top:1px solid var(--sep);border-bottom:0;border-radius:0!important}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -210,12 +216,13 @@ function picker(){
 function browseAll(){limit=30;$('out').innerHTML=directory()}
 function nav(){
  $('menu').hidden=picking
- $('menu').innerHTML=pages.map((x,i)=>'<button '+((page===x||page==='Places'&&x==='Search')?'aria-current="page" class="on"':'')+' onclick="go('+i+')">'+icon(icons[i])+x+'</button>').join('')+'<button onclick="resetTree()">'+icon('M3 11l9-8 9 8v10h-6v-7H9v7H3z')+'Home</button>'
+ $('menu').innerHTML=pages.map((x,i)=>'<button '+(page===x?'aria-current="page" class="on"':'')+' onclick="go('+i+')">'+icon(i===0?'M3 11l9-8 9 8v10h-6v-7H9v7H3z':i===4?'M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0':icons[i])+(i===0?'Home':x)+'</button>').join('')
 }
 
 icons[3]='M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
-const pages=['Tree','People','Timeline','Search']
-function go(i){remember();picking=false;$('q').value='';limit=20;render(pages[i]);record();scrollTo(0,0);if(i===3)$('q').focus();else $('out').focus({preventScroll:true})}
+const pages=['Tree','People','Timeline','Search','Places']
+function go(i){if(i===0)return resetTree()
+ remember();picking=false;$('q').value='';limit=20;render(pages[i]);record();scrollTo(0,0);if(i===3)$('q').focus();else $('out').focus({preventScroll:true})}
 let listMode=false
 let ready=false,restoring=false
 function remember(){if(ready&&!restoring&&history.state&&!history.state.trail.length)history.replaceState({...history.state,q:$('q').value,y:scrollY},'')}
@@ -545,8 +552,8 @@ let p=people[root],html='',events=()=>people.flatMap(a=>a.events.map(e=>({a,e}))
 if(k=='Tree')html=fan()
 if(k=='People')html=picking?picker():directory()
 if(k=='Timeline')html='<div class=seg role=group aria-label="Timeline view">'+['History','Coming up'].map(x=>'<button aria-pressed="'+(x==timelineView)+'" onclick="timelineView=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'+(timelineView=='History'?timeline(events()):comingUp())
-if(k=='Search')html=norm($('q').value)?directory():'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(p=>row(p)).join('')+'<h3>Browse</h3><button class="row" onclick="places()">Places</button>'
-if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.place,(map.get(e.place)||new Set).add(a));html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary>'+esc(x)+' · '+l.size+'</summary>'+[...l].map(p=>btn(p)).join('')+'</details>').join('')}
+if(k=='Search')html=norm($('q').value)?directory():'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(p=>row(p)).join('')
+if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.place,(map.get(e.place)||new Set).add(a));html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary><span>'+esc(x.split(',')[0])+'<b>'+esc(x.split(',').slice(1).join(',').trim())+'</b></span><em>'+l.size+'</em></summary>'+[...l].map(p=>btn(p)).join('')+'</details>').join('')}
 
 
 $('out').innerHTML=(['Tree','People','Search'].includes(k)?'':'<h2>'+k+'</h2>')+(html||'No records for this view.')
