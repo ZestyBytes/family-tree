@@ -4,7 +4,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Family Tree">
 <style>
-*{box-sizing:border-box}body{margin:auto;background:#faf8f1;color:#273931;font:15px/1.55 system-ui}header,nav,footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:14px 3%}header{border-bottom:1px solid #dedbd2}strong,h1,h2{font:normal 30px Georgia}strong{font-style:italic;margin-right:auto}button,label,input,select{font:inherit;font-size:14px;background:white;color:inherit;border:1px solid #dedbd2;padding:9px 15px;border-radius:30px;cursor:pointer}button:hover,label:hover,.on,label{background:#254b40;color:white}main{margin:auto;width:94%;max-width:1200px}article{background:#fffdf8;border:1px solid #dedbd2;border-radius:18px;padding:18px;margin:10px auto;overflow-wrap:anywhere}small{color:#78634b;letter-spacing:1px}nav,footer{justify-content:center}#stage{overflow:auto;text-align:center}svg{vertical-align:middle}g{cursor:pointer}g:hover path{stroke:#315949;stroke-width:3}text{pointer-events:none;fill:#243b34;font:15px Georgia}dialog{width:min(440px,96%);border:0;border-radius:20px;background:#faf8f1;color:inherit;padding:24px}dialog::backdrop{background:#182e2644}img{max-width:100%;max-height:60vh}button{margin:2px}#notice{text-align:center;background:#ede9dc;padding:9px}p{white-space:pre-line}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}#gallery article{width:100%}
+*{box-sizing:border-box}body{margin:auto;background:#faf8f1;color:#273931;font:15px/1.55 system-ui}header,nav,footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:14px 3%}header{border-bottom:1px solid #dedbd2}strong,h1,h2{font:normal 30px Georgia}strong{font-style:italic;margin-right:auto}button,label,input,select{font:inherit;font-size:14px;background:white;color:inherit;border:1px solid #dedbd2;padding:9px 15px;border-radius:30px;cursor:pointer}@media(hover:hover){button:hover,label:hover{background:#254b40;color:white}}.on,label{background:#254b40;color:white}main{margin:auto;width:94%;max-width:1200px}article{background:#fffdf8;border:1px solid #dedbd2;border-radius:18px;padding:18px;margin:10px auto;overflow-wrap:anywhere}small{color:#78634b;letter-spacing:1px}nav,footer{justify-content:center}#stage{overflow:auto;text-align:center}svg{vertical-align:middle}g{cursor:pointer}g:hover path{stroke:#315949;stroke-width:3}text{pointer-events:none;fill:#243b34;font:15px Georgia}dialog{width:min(440px,96%);border:0;border-radius:20px;background:#faf8f1;color:inherit;padding:24px}dialog::backdrop{background:#182e2644}img{max-width:100%;max-height:60vh}button{margin:2px}#notice{text-align:center;background:#ede9dc;padding:9px}p{white-space:pre-line}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}#gallery article{width:100%}
 #stage{max-height:66vh}svg{max-width:none}nav{padding:9px}#notice{font-size:13px}h3{text-transform:capitalize}#stage svg{min-width:680px} @media(min-width:950px){#stage svg{width:var(--fan)}}details{padding:14px}summary{cursor:pointer}
 @media(max-width:949px){#stage svg{min-width:0}header strong{width:100%;text-align:center}input{width:46%;font-size:16px}nav{gap:2px}button,label{padding:8px 11px}#notice{font-size:11px}}:root{--line:#e0dfd5;--green:#184f42}body{background:#fbfaf5;padding-bottom:calc(94px + env(safe-area-inset-bottom));font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui;color:#193e35}header,main{width:min(92%,850px);padding:0;margin:auto}header{display:block;padding:18px 0 10px}header strong{font:26px Georgia;display:block;text-align:left;letter-spacing:-.8px}header em{color:#947451}header button{float:right}header label{display:flex;align-items:center;background:#eeeee6;color:inherit;padding:0 13px;gap:10px;margin-top:15px;border:0;border-radius:9px}header label:hover{background:#eeeee6;color:inherit}input{background:none;border:none;width:100%;padding:12px 0;font-size:16px;outline:none}header label:focus-within{border-color:#397766;box-shadow:0 0 0 1px #397766}button,select{border:0;border-radius:6px;background:none;min-height:44px;padding:7px 10px;margin:0;color:var(--green)}button:hover{background:#eeeee6;color:var(--green)}button:active,.on{background:var(--green);color:white}nav{position:fixed;bottom:0;left:0;right:0;padding:0 0 env(safe-area-inset-bottom);background:#fffef9;border-top:1px solid var(--line);z-index:4;gap:0;flex-wrap:nowrap}nav button{flex:1;max-width:140px;padding:10px 0;font-size:11px;color:#64716b;border-radius:0;border-top:3px solid transparent}nav button.on{color:var(--green);background:#edf2eb;border-color:var(--green);font-weight:650}nav svg,header svg{width:21px;height:21px;display:block;margin:0 auto 4px}h2{margin:16px 0;font-size:25px}h3,small{font:600 11px system-ui;letter-spacing:1.5px;text-transform:uppercase;color:#84684b}h3{margin:22px 0 6px}.row{display:flex;width:100%;align-items:center;gap:13px;padding:13px 0;text-align:left;border-bottom:1px solid var(--line);border-radius:0}.row i{width:41px;height:41px;border-radius:50%;display:grid;place-items:center;font:16px Georgia;background:#e0ebe3;color:#335844;flex:none}.row:nth-child(3n) i{background:#eee5d7;color:#855732}.row:nth-child(3n+1) i{background:#e1ebee;color:#395766}.row span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:16px;font-weight:550}.row b{display:block;font:13px/1.6 system-ui;color:#657069;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row:after{content:'›';font-size:22px;color:#788e82}.row:active{background:#d9e6de;color:inherit}.line{display:flex;align-items:center;justify-content:space-between}.line select,footer select{background:#eeeee6}footer{padding:8px 0;gap:0;justify-content:space-between}footer button{font-size:18px;min-width:40px}#stage{margin:10px auto;max-height:52vh}#stage svg{min-width:0}dialog{max-height:85dvh;overscroll-behavior:contain}body:has(dialog[open]){overflow:hidden}dialog .on{width:100%}article{padding:14px;border-radius:8px}summary{cursor:pointer}details{border-bottom:1px solid var(--line);padding:16px 0}center{font-size:13px;color:#656e64}#out>h3{margin-top:16px}@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;padding:20px 20px 44px}#stage svg{width:var(--mobile)}}
 html,body,button,input,select,label,svg,g,summary,dialog,*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -54,6 +54,55 @@ html{accent-color:#205445}
 @media(forced-colors:active){header label:focus-within{outline:2px solid Highlight}}button,select,summary{scroll-margin:75px 0 110px}
 .row span{font-size:1.1rem}.row b{font-size:.94rem;white-space:normal;line-height:1.4;color:#4e6059}.row i{font-size:1.06rem}.row{min-height:64px}nav button{font-size:.82rem;color:#475e55}nav button.on{border-color:var(--green);background:#ecf3ee}h3,small{font-size:.78rem;letter-spacing:1.1px;color:#765333}header button#change{font-size:1rem}.start{text-align:center;max-width:450px;margin:1.2rem auto}.start img{border-radius:16px;margin-bottom:18px}.start p{font-size:1.05rem;line-height:1.6}.start button,.actions button,select{font-size:1rem;min-height:48px}header input{font-size:1.0625rem;min-height:48px}.bar button{font-size:1rem}#stage{max-height:65dvh}
 @media(max-width:360px){#layout{padding:0 8px}.tools .fit svg{display:none}.tools .fit{width:44px}nav button{font-size:.75rem}header strong{font-size:24px}}
+.seg{display:flex;gap:3px;background:#eeeee6;border-radius:12px;padding:3px;margin:8px 0}.seg button{flex:1;border:0;background:transparent;border-radius:10px;min-height:40px;padding:6px}.seg button[aria-pressed=true]{background:#254b40;color:white}
+.index{display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:2;background:#fbfaf5;padding:6px 0;border-bottom:1px solid var(--line)}.index button{flex:none;min-width:40px;min-height:40px;padding:0 10px}
+#out h3.group{text-transform:none;scroll-margin-top:58px;margin:18px 0 4px}
+.relation{margin:10px 0 0;padding:10px 14px;background:#e8ede4;border-radius:12px}
+.order{display:block;margin:0 0 6px auto;min-height:40px}
+.row.event i{font-style:normal;font-size:13px;font-variant-numeric:tabular-nums}
+/* One control system: 44px targets, 10px corners, 4/8/12/16/24 spacing */
+:root{--h:44px;--r:10px;--bg:#f4f3ee;--card:#fff;--fill:#e7ebe5;--tint:#205445;--sep:#dddcd3;--muted:#5f6d66}
+html,body,header,html body,.index,footer.tools,dialog,.bar{background-color:var(--bg)}
+body{font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+header,main{width:auto;max-width:720px;padding-inline:16px}
+header{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:12px;border:0}
+header strong,header strong em{font:700 28px/44px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-style:normal;letter-spacing:-.5px}
+header label{margin:8px 0 0;height:var(--h);min-height:0;border:0;border-radius:var(--r);background:var(--fill);padding:0 12px;gap:8px}
+header label svg{width:18px;height:18px;flex:none}header input#q{min-height:0;height:var(--h);width:100%;padding:0;border:0;background:transparent;font-size:17px}
+main h2,#out section h2{font:700 22px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.3px;margin:8px 0 12px}
+h3,small,#out h3,#panel h3,#out h3.group{font-size:13px;font-weight:600;letter-spacing:.2px;text-transform:none;color:var(--muted);margin:24px 16px 8px}
+h2 small{margin:0 0 0 4px}
+#out button,#panel button,header button#change,#out select{min-height:var(--h);height:auto;border:0;border-radius:var(--r);font-size:15px;font-weight:600;box-shadow:none}
+header button#change{height:var(--h);margin:0;padding:0 12px;background:var(--fill);color:var(--tint)}
+.seg,#out .seg{gap:2px;padding:2px;margin:0 0 8px;border-radius:12px;background:var(--fill)}
+#out .seg button{height:40px;min-height:40px;padding:0 4px;background:transparent;color:var(--tint)}
+#out .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.index{gap:8px;padding:8px 0;border:0;scrollbar-width:none}.index::-webkit-scrollbar{display:none}
+#out .index button{height:var(--h);min-width:var(--h);padding:0 12px;background:var(--card);color:var(--tint)}
+#out .order{margin:0 0 0 auto;padding:0 12px;background:transparent;color:var(--tint)}
+#out .row,#panel .row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:10px 16px;border-radius:0;border-bottom:1px solid var(--sep);background:var(--card);color:#193e35;font-weight:400;text-align:left}
+.row span{font-size:17px;font-weight:600}.row b{font-size:14px;font-weight:400}
+h3+.row,.index+.row,h2+.row,#out>.row:first-child{border-top-left-radius:var(--r)!important;border-top-right-radius:var(--r)!important}
+.row:not(:has(+.row)){border-bottom-left-radius:var(--r)!important;border-bottom-right-radius:var(--r)!important;border-bottom:0!important}
+#out .more,#out .start button,#out>button:not(.row):not(.order){width:100%;margin-top:12px;background:var(--fill);color:var(--tint)}
+#out .start button.on{background:var(--tint);color:#fff}
+#out details{background:var(--card);border-radius:var(--r);margin-bottom:8px;padding:0 0 0}#out summary{min-height:var(--h);padding:12px 16px}
+footer.tools{gap:8px;padding:8px 0;border:0}
+#out .tools button{height:var(--h);width:var(--h);padding:0;background:var(--card);color:var(--tint);font-size:20px;margin:0}
+#out .tools #layout,#out .tools .fit{width:auto;min-width:88px;padding:0 12px;gap:8px;font-size:15px}
+.tools output{min-width:44px}
+.actions{gap:8px;margin:16px 0 0}#panel .actions button{width:100%;margin:0;background:var(--fill);color:var(--tint)}#panel .actions button.on{background:var(--tint);color:#fff}
+dialog{padding:0 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:16px 16px 0 0}
+.bar{border:0;padding:8px 0}.bar small{margin:0}
+#panel .bar button{width:auto;min-width:var(--h);padding:0 12px;background:var(--fill);color:var(--tint)}#panel .bar button:last-child{width:var(--h);padding:0;border-radius:50%;font-size:24px}
+dialog h1{font:700 28px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;margin:8px 0}
+.relation,.bio{background:var(--card);border-radius:var(--r)}.bio{margin-top:16px;padding:16px;border:0}#panel .bio h3{margin:0 0 12px}
+#out .row>span,#panel .row>span{flex:1}
+#out .row::after,#panel .row::after{margin-left:auto}
+.relation{margin:12px 0 0;padding:12px 16px}
+nav#menu{gap:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--sep);background:#fbfbf8f0;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:none}
+nav#menu button,nav#menu button.on,nav#menu button:hover{height:52px;min-height:0;padding:4px 0;border:0;border-radius:var(--r);background:transparent;font-size:11px;font-weight:500;color:#6a7670}
+nav#menu button.on{color:var(--tint);font-weight:700}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -64,27 +113,45 @@ people=[{"i": 0, "name": "Ian David Bassett", "events": [], "parents": [563, 492
 const norm=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 const icons=['M12 20V11M6 7v4h12V7M3 3h6v4H3zM15 3h6v4h-6zM9 16h6v5H9z','M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21a8 7 0 0 1 16 0M18 5q6 3 0 7M19 15q4 2 3 6','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2','M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0','M3 3h18v18H3zM3 18l6-7 5 5 3-3 4 4M17 7h-2v2h2z','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15']
 function icon(d){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'}
-let sortBy='Name',trail=[]
+let sortBy='Surname',eventKind='All',newest=true,trail=[]
 for(let p of people){
 p.place=p.events.find(e=>e.kind=='BIRT')?.place||p.events.find(e=>e.place)?.place||''
 p.born=p.events.find(e=>e.kind=='BIRT')?.date.match(/[0-9]{4}/ )?.[0]
 p.key=norm(p.name)
+p.partial=/^\s*\?/.test(p.name)
+p.extra=(p.name.match(/\[.*?\]|\(.*?\)/g)||[]).join(' ')
+p.words=p.name.replace(/\[.*?\]|\(.*?\)|\?/g,' ').trim().split(/\s+/).filter(Boolean)
+p.sur=p.words.length>1||p.partial&&p.words.length?p.words.at(-1):''
+p.surKey=norm(p.sur).split(' ').at(-1)
 p.lookup=norm(p.name+(p.i===492?' Anne Bassett Anne Muller Petronnella Bassett ':' ')+(p.i===117?' Tim Hutson ':' ')+(p.i===246?' Jamie Bassett ':' ')+p.events.map(e=>e.place+' '+e.date).join(' '))
 }
-function row(p){
-let n=p.name.replace(/^\?+\s*/,'')||'Unknown',parts=n.split(/\s+/),initials=parts[0][0]+(parts.length>1?parts.at(-1)[0]:'')
+function row(p,bySurname=false){
+const w=p.words,initials=w.length?w[0][0]+(w.length>1?w.at(-1)[0]:''):'?'
+let n=p.name.replace(/^\?+\s*/,'')||'Unknown'
+if(bySurname&&p.sur&&w.length>1)n=p.sur+', '+w.slice(0,-1).join(' ')+(p.extra?' '+p.extra:'')
 let dates=life(p).trim().replace(/^– /,'d. ').replace(/ –$/,'').replace(/^–$/,'')
-return '<button class="row" onclick="show('+p.i+')"><i aria-hidden="true">'+esc(initials)+'</i><span>'+esc(n)+'<b>'+esc([p.notes?'Family memories':'',/^\?/.test(p.name)?'Partial name':'',dates,clue(p),p.place].filter(Boolean).join(' · '))+'</b></span></button>'}
+return '<button class="row" onclick="show('+p.i+')"><i aria-hidden="true">'+esc(initials.toUpperCase())+'</i><span>'+esc(n)+'<b>'+esc([p.notes?'Family memories':'',p.partial?'Partial name':'',dates,clue(p),p.place].filter(Boolean).join(' · '))+'</b></span></button>'}
+function grouped(list,label,render){
+const groups=new Map
+for(const x of list){const k=label(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
+const keys=[...groups.keys()]
+const index=keys.length>1?'<div class=index role=group aria-label="Jump to">'+keys.map((k,i)=>'<button onclick="jump('+i+')">'+esc(k)+'</button>').join('')+'</div>':''
+return index+keys.map((k,i)=>'<h3 class=group id=g'+i+'>'+esc(k==='?'?'Not recorded':k)+' · '+groups.get(k).length+'</h3>'+groups.get(k).map(render).join('')).join('')
+}
+function jump(i){$('g'+i).scrollIntoView()}
 let limit=20
 function directory(){
 let query=norm($('q').value),terms=query.split(' '),list=people.filter(p=>terms.every(t=>p.lookup.includes(t)))
+let first=p=>norm(p.words.join(' '))
 let score=p=>!query?0:p.key===query?4:p.key.startsWith(query)?3:terms.every(t=>p.key.includes(t))?2:1
-list.sort((a,b)=>score(b)-score(a)||Number(a.name.startsWith('?'))-Number(b.name.startsWith('?'))||(sortBy=='Birth year'?Number(a.born||9999)-Number(b.born||9999):sortBy=='Surname'?a.key.split(' ').at(-1).localeCompare(b.key.split(' ').at(-1)):0)||a.key.localeCompare(b.key))
+const missing=p=>sortBy=='Surname'?!p.surKey:sortBy=='Born'?!p.born:p.partial||!p.words.length
+list.sort((a,b)=>score(b)-score(a)||Number(missing(a))-Number(missing(b))||(sortBy=='Born'?Number(a.born||0)-Number(b.born||0):sortBy=='Surname'?a.surKey.localeCompare(b.surKey):0)||first(a).localeCompare(first(b)))
 if(picking||query){
 let more=list.length>limit?'<button class=more onclick="limit+=30;render()">Show more matches</button>':''
 return '<h3>'+list.length+(list.length===1?' match':' matches')+'</h3>'+(list.length?list.slice(0,limit).map(p=>picking?pickRow(p):row(p)).join('')+more:'<p>No matches. Try a first name or surname.</p>')
 }
-return '<div class=line><h2>People <small>'+list.length+'</small></h2><select aria-label="Sort people" onchange="sortBy=this.value;render()">'+['Name','Surname','Birth year'].map(x=>'<option '+(x==sortBy?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+(list.map(row).join('')||'<p>No matches. Try a surname, place or year.</p><button onclick="if(picking)choose();else go(1)">Clear search</button>')}
+const label=p=>missing(p)?'?':sortBy=='Born'?p.born.slice(0,3)+'0s':(sortBy=='Surname'?p.surKey:first(p))[0].toUpperCase()
+return '<div class=line><h2>People <small>'+list.length+'</small></h2></div><div class=seg role=group aria-label="Sort people">'+['First name','Surname','Born'].map(x=>'<button aria-pressed="'+(x==sortBy)+'" onclick="sortBy=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'+grouped(list,label,p=>row(p,sortBy=='Surname'))}
 let homeId=null,picking=false
 const valid=i=>Number.isInteger(i)&&!!people[i]
 try{let id=localStorage.getItem('familyStart2');if(!id){let old=localStorage.getItem('familyStart');if(old)id={"0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "10": 10, "11": 11, "12": 12, "13": 13, "14": 14, "15": 15, "16": 16, "17": 17, "18": 18, "19": 19, "20": 20, "21": 21, "22": 22, "23": 23, "24": 24, "25": 25, "26": 26, "27": 27, "28": 28, "29": 29, "30": 30, "31": 31, "32": 32, "33": 33, "34": 34, "35": 35, "36": 36, "37": 37, "38": 38, "39": 39, "40": 40, "41": 41, "42": 42, "43": 43, "44": 44, "45": 45, "46": 46, "47": 47, "48": 48, "49": 49, "50": 50, "51": 51, "52": 52, "53": 53, "54": 54, "55": 55, "56": 56, "57": 57, "58": 58, "59": 59, "60": 60, "61": 61, "62": 62, "63": 63, "64": 64, "65": 65, "66": 66, "67": 67, "68": 68, "69": 69, "70": 70, "71": 71, "72": 72, "73": 73, "74": 74, "75": 75, "76": 76, "77": 77, "78": 78, "79": 79, "80": 80, "81": 81, "82": 82, "83": 83, "84": 84, "85": 85, "86": 86, "87": 87, "88": 88, "89": 89, "90": 90, "91": 91, "92": 92, "93": 93, "94": 94, "95": 95, "96": 96, "97": 97, "98": 98, "99": 99, "100": 100, "101": 101, "102": 102, "103": 103, "104": 104, "105": 105, "106": 106, "107": 107, "108": 108, "109": 109, "110": 110, "111": 111, "112": 112, "113": 113, "114": 114, "115": 115, "116": 116, "117": 117, "118": 118, "119": 119, "120": 120, "121": 121, "122": 122, "123": 123, "124": 124, "125": 125, "126": 126, "127": 127, "128": 128, "129": 129, "130": 130, "131": 131, "132": 132, "133": 133, "134": 134, "135": 135, "136": 136, "137": 137, "138": 138, "139": 139, "140": 140, "141": 141, "142": 142, "143": 143, "144": 144, "145": 145, "146": 146, "147": 147, "148": 148, "149": 149, "150": 150, "151": 151, "152": 152, "153": 153, "154": 154, "155": 155, "156": 156, "157": 157, "158": 158, "159": 159, "160": 160, "161": 161, "162": 162, "163": 163, "164": 164, "165": 165, "166": 166, "167": 167, "168": 168, "169": 169, "170": 170, "171": 171, "172": 172, "173": 173, "174": 174, "175": 175, "176": 176, "177": 177, "178": 178, "179": 179, "180": 180, "181": 181, "182": 182, "183": 183, "184": 184, "185": 185, "186": 186, "187": 187, "188": 188, "189": 189, "190": 190, "191": 191, "192": 192, "193": 193, "194": 194, "195": 195, "196": 196, "197": 197, "198": 198, "199": 199, "200": 200, "201": 201, "202": 202, "203": 203, "204": 204, "205": 205, "206": 206, "207": 207, "208": 208, "209": 209, "210": 210, "211": 211, "212": 212, "213": 213, "214": 214, "215": 215, "216": 216, "217": 217, "218": 218, "219": 219, "220": 220, "221": 221, "222": 222, "223": 223, "224": 224, "225": 225, "226": 226, "227": 227, "228": 228, "229": 229, "230": 230, "231": 231, "232": 232, "233": 233, "234": 234, "235": 235, "236": 236, "237": 237, "238": 238, "239": 239, "240": 240, "241": 241, "242": 242, "243": 243, "244": 244, "245": 245, "246": 246, "247": 247, "248": 248, "249": 249, "250": 250, "251": 251, "252": 252, "253": 253, "254": 254, "255": 255, "256": 256, "257": 257, "258": 258, "259": 259, "260": 260, "261": 261, "262": 262, "263": 263, "264": 264, "265": 265, "266": 266, "268": 267, "269": 268, "270": 269, "271": 270, "272": 271, "273": 272, "274": 273, "275": 274, "276": 275, "277": 276, "278": 277, "279": 278, "280": 279, "281": 280, "282": 281, "283": 282, "284": 283, "285": 284, "286": 285, "287": 286, "288": 287, "289": 288, "290": 289, "291": 290, "292": 291, "293": 292, "294": 293, "295": 294, "296": 295, "297": 296, "298": 297, "299": 298, "300": 299, "301": 300, "302": 301, "303": 302, "304": 303, "305": 304, "306": 305, "307": 306, "308": 307, "309": 308, "310": 309, "311": 310, "312": 311, "313": 312, "314": 313, "315": 314, "316": 315, "317": 316, "318": 317, "319": 318, "320": 319, "321": 320, "322": 321, "323": 322, "325": 323, "326": 324, "327": 325, "328": 326, "329": 327, "330": 328, "331": 329, "332": 330, "333": 331, "334": 332, "335": 333, "336": 334, "337": 335, "338": 336, "339": 337, "340": 338, "341": 339, "342": 340, "343": 341, "344": 342, "345": 343, "346": 344, "347": 345, "348": 346, "349": 347, "350": 348, "351": 349, "352": 350, "353": 351, "354": 352, "355": 353, "356": 354, "357": 355, "358": 356, "359": 357, "360": 358, "361": 359, "362": 360, "363": 361, "364": 362, "365": 363, "366": 364, "367": 365, "368": 366, "370": 367, "371": 368, "372": 369, "373": 370, "374": 371, "375": 372, "376": 373, "377": 374, "378": 375, "379": 376, "380": 377, "381": 378, "382": 379, "383": 380, "384": 381, "385": 382, "386": 383, "387": 384, "388": 385, "389": 386, "390": 387, "391": 388, "392": 389, "393": 390, "394": 391, "395": 392, "396": 393, "397": 394, "398": 395, "399": 396, "400": 397, "401": 398, "402": 399, "403": 400, "404": 401, "405": 402, "406": 403, "407": 404, "408": 405, "409": 406, "410": 407, "411": 408, "412": 409, "413": 410, "414": 411, "415": 412, "416": 413, "417": 414, "418": 415, "419": 416, "420": 417, "421": 418, "422": 419, "423": 420, "424": 421, "425": 422, "426": 423, "427": 424, "428": 425, "429": 426, "430": 427, "431": 428, "432": 429, "433": 430, "434": 431, "435": 432, "436": 433, "437": 434, "438": 435, "439": 436, "440": 437, "441": 438, "442": 439, "443": 440, "444": 441, "445": 442, "446": 443, "447": 444, "448": 445, "449": 446, "450": 447, "451": 448, "452": 449, "453": 450, "454": 451, "455": 452, "456": 453, "457": 454, "458": 455, "459": 456, "460": 457, "461": 458, "462": 459, "463": 460, "464": 461, "465": 462, "466": 463, "467": 464, "468": 465, "469": 466, "470": 467, "471": 468, "472": 469, "473": 470, "474": 471, "475": 472, "476": 473, "477": 474, "478": 475, "479": 476, "480": 477, "481": 478, "482": 479, "483": 480, "484": 481, "485": 482, "486": 483, "487": 484, "488": 485, "489": 486, "490": 487, "491": 488, "492": 489, "493": 490, "494": 491, "495": 492, "496": 493, "497": 494, "498": 495, "499": 496, "500": 497, "501": 498, "502": 499, "503": 500, "504": 501, "505": 502, "506": 503, "507": 504, "508": 505, "509": 506, "510": 507, "511": 508, "512": 509, "513": 510, "514": 511, "515": 512, "516": 513, "517": 514, "518": 515, "519": 516, "520": 517, "521": 518, "522": 519, "523": 520, "524": 521, "525": 522, "526": 523, "528": 524, "529": 525, "530": 526, "531": 527, "532": 528, "533": 529, "534": 530, "535": 531, "536": 532, "537": 533, "538": 534, "539": 535, "540": 536, "541": 537, "542": 538, "543": 539, "544": 540, "545": 541, "546": 542, "547": 543, "548": 544, "550": 545, "551": 546, "552": 547, "553": 548, "554": 549, "555": 550, "556": 551, "557": 552, "558": 553, "559": 554, "560": 555, "561": 556, "562": 557, "563": 558, "564": 559, "565": 560, "566": 561, "567": 562, "568": 563, "569": 564, "570": 565, "571": 566, "572": 567, "573": 568, "574": 569, "575": 570, "576": 571, "577": 572, "578": 573, "579": 574, "580": 575, "581": 576, "582": 577, "583": 578, "584": 579, "585": 580, "586": 581, "587": 582, "588": 583, "589": 584, "590": 585, "592": 586, "593": 587, "594": 588, "595": 589, "596": 590, "597": 591, "598": 592, "599": 593, "600": 594, "601": 595, "602": 596, "603": 597, "604": 598, "605": 599, "607": 600, "608": 601, "609": 602, "610": 603, "611": 604, "612": 605, "613": 606, "615": 607, "616": 608, "617": 609, "618": 610, "619": 611, "620": 612, "621": 613, "622": 614, "623": 615, "624": 616, "625": 617, "626": 618, "627": 619, "628": 620, "629": 621, "630": 622, "631": 623, "632": 624, "633": 625, "634": 626, "635": 627, "636": 628, "637": 629, "638": 630, "639": 631, "640": 632, "641": 633, "642": 634, "643": 635, "644": 636, "645": 637, "646": 638, "647": 639, "648": 640, "649": 641, "650": 642, "651": 643, "652": 644, "653": 645, "654": 646, "655": 647, "656": 648, "657": 649, "658": 650, "659": 651, "660": 652, "662": 653, "663": 654, "664": 655, "665": 656, "666": 657, "667": 658, "668": 659, "669": 660, "670": 661, "671": 662, "672": 663, "673": 664, "674": 665, "675": 666, "676": 667, "677": 668, "678": 669, "679": 670, "680": 671, "681": 672, "682": 673, "683": 674, "684": 675, "685": 676, "686": 677, "687": 678, "688": 679, "689": 680, "690": 681, "691": 682, "692": 683, "693": 684, "694": 685, "695": 686, "696": 687, "697": 688, "698": 689, "699": 690, "700": 691, "701": 692, "702": 693, "703": 694, "704": 695, "705": 696, "706": 697, "707": 698, "708": 699, "709": 700, "710": 701, "711": 702, "712": 703, "714": 704, "715": 705, "716": 706, "717": 707, "718": 708, "719": 709, "720": 710, "721": 711, "722": 712, "723": 713, "724": 714, "725": 715, "726": 716, "727": 717, "728": 718, "730": 719, "731": 720, "732": 721, "734": 722, "735": 723, "736": 724, "737": 725, "738": 726, "739": 727, "740": 728, "741": 729, "742": 730, "743": 731, "744": 732, "745": 733, "746": 734, "369": 175, "267": 261, "549": 304, "324": 497, "527": 498, "591": 500, "614": 595, "606": 600, "733": 653, "713": 715, "729": 698, "661": 698}[old]?.toString()}if(id&&valid(+id))homeId=+id}catch{}
@@ -115,9 +182,17 @@ function nav(){
 
 icons[3]='M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
 const pages=['Tree','People','Timeline','Search']
-function go(i){picking=false;$('q').value='';limit=20;render(pages[i]);scrollTo(0,0);if(i===3)$('q').focus();else $('out').focus({preventScroll:true})}
+function go(i){remember();picking=false;$('q').value='';limit=20;render(pages[i]);record();scrollTo(0,0);if(i===3)$('q').focus();else $('out').focus({preventScroll:true})}
 let listMode=false
 try{listMode=localStorage.getItem('treeLayout')==='list'}catch{}
+let ready=false,restoring=false
+function remember(){if(ready&&!restoring&&history.state&&!history.state.trail.length)history.replaceState({...history.state,q:$('q').value,y:scrollY},'')}
+function record(profile=false){
+if(!ready||restoring)return
+const now=history.state,next={page,root,trail:profile?[...trail]:[],q:$('q').value,y:0}
+if(now.page!==next.page||now.root!==next.root||String(now.trail)!==String(next.trail))history.pushState(next,'')
+}
+function places(){remember();render('Places');record();scrollTo(0,0)}
 function switchLayout(){
  listMode=!listMode
  try{localStorage.setItem('treeLayout',listMode?'list':'chart')}catch{}
@@ -132,7 +207,7 @@ function generationList(tree){
  while(level.length){
  const unique=[...new Set(level.map(n=>n.p))]
  const heading=['','Parents','Grandparents','Great-grandparents'][step]||((step-2)+'× great-grandparents')
- html+='<h3>'+heading+' · '+unique.length+'</h3>'+unique.map(row).join('')
+ html+='<h3>'+heading+' · '+unique.length+'</h3>'+unique.map(p=>row(p)).join('')
  level=level.flatMap(n=>n.branches);step++
  }
  return html+(tree.depth===1?'<p>No parents recorded.</p>':'')+relatives(tree.p,true)
@@ -141,7 +216,7 @@ function relatives(p,skip=false){
  const siblings=[...new Set(p.parents.filter(Boolean).flatMap(a=>a.children))].filter(a=>a!==p)
  const maternal=siblings.filter(a=>p.i===246?[736,737].includes(a.i):[736,737].includes(p.i)&&a.i===246)
  const groups=[['Parents',skip?[]:p.parents],['Partners',p.partners],['Children',p.children],['Maternal half-siblings',maternal],['Siblings &amp; half-siblings',siblings.filter(a=>!maternal.includes(a))]]
- return groups.map(([label,group])=>group.some(Boolean)?'<h3>'+label+'</h3>'+group.filter(Boolean).map(row).join(''):'').join('')
+ return groups.map(([label,group])=>group.some(Boolean)?'<h3>'+label+'</h3>'+group.filter(Boolean).map(p=>row(p)).join(''):'').join('')
 }
 const counts=new Map()
 for(const p of people)counts.set(p.key,1+(counts.get(p.key)||0))
@@ -150,21 +225,55 @@ function clue(p){
  const a=p.parents.find(Boolean),b=p.partners[0],c=p.children[0]
  return a?'Child of '+a.name:b?'Partner of '+b.name:c?'Parent of '+c.name:''
 }
-let btn=row,year=d=>d?.match(/\b\d{4}\b/)?.[0]||'',life=p=>['BIRT','DEAT'].map(k=>year(p.events.find(e=>e.kind==k)?.date)).join(' – '),eventText=e=>esc([({BIRT:'Birth',DEAT:'Death',MARR:'Marriage',RESI:'Residence',BURI:'Burial',CHR:'Christening',OCCU:'Occupation',DIV:'Divorce',EVEN:'Event',IMMI:'Immigration',EMIG:'Emigration',CENS:'Census',BAPM:'Baptism',_EMPLOY:'Employment',_MILT:'Military service',_SEPR:'Separation'})[e.kind],e.date,e.place,e.detail].filter(Boolean).join(' · '))
-function center(i){$('q').blur();picking=false;scrollTo(0,0);root=i;$('panel').close();$('q').value='';zoom=1;render('Tree');$('out').focus({preventScroll:true})}
-function show(i){
+let niceDate=d=>(d||'').replace(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/g,m=>m[0]+m.slice(1).toLowerCase()).replace(/\bABT\b/g,'About').replace(/\bBEF\b/g,'Before').replace(/\bAFT\b/g,'After').replace(/\bEST\b/g,'Estimated')
+let btn=row,year=d=>d?.match(/\b\d{4}\b/)?.[0]||'',life=p=>['BIRT','DEAT'].map(k=>year(p.events.find(e=>e.kind==k)?.date)).join(' – '),eventText=e=>esc([({BIRT:'Birth',DEAT:'Death',MARR:'Marriage',RESI:'Residence',BURI:'Burial',CHR:'Christening',OCCU:'Occupation',DIV:'Divorce',EVEN:'Event',IMMI:'Immigration',EMIG:'Emigration',CENS:'Census',BAPM:'Baptism',_EMPLOY:'Employment',_MILT:'Military service',_SEPR:'Separation'})[e.kind],niceDate(e.date),e.place,e.detail].filter(Boolean).join(' · '))
+function center(i){remember();$('q').blur();picking=false;scrollTo(0,0);root=i;$('panel').close();$('q').value='';zoom=1;render('Tree');record();$('out').focus({preventScroll:true})}
+function ancestors(p){
+const found=new Map([[p,0]]),queue=[p]
+for(const a of queue)for(const b of a.parents)if(b&&!found.has(b)){found.set(b,found.get(a)+1);queue.push(b)}
+return found
+}
+function blood(from,to){
+const mine=ancestors(from),theirs=ancestors(to)
+let best=null
+for(const [a,u] of mine){const d=theirs.get(a);if(d!==undefined&&(!best||u+d<best.u+best.d))best={a,u,d}}
+if(!best)return null
+const {a,u,d}=best,great=n=>n<1?'':n===1?'great-':n+'× great-'
+let word
+if(!u&&!d)word='self'
+else if(!d)word=u===1?'parent':great(u-2)+'grandparent'
+else if(!u)word=d===1?'child':great(d-2)+'grandchild'
+else if(u===1&&d===1)word=from.parents.filter(x=>x&&to.parents.includes(x)).length===1&&[from,to].every(x=>x.parents.filter(Boolean).length>1)?'half-sibling':'sibling'
+else if(d===1)word=great(u-2)+'aunt or uncle'
+else if(u===1)word=great(d-2)+'niece or nephew'
+else{const n=Math.min(u,d)-1,r=Math.abs(u-d)
+word=(['','first','second','third','fourth','fifth','sixth','seventh','eighth'][n]||n+'th')+' cousin'+(r?', '+(r===1?'once':r===2?'twice':r+' times')+' removed':'')}
+return {word,via:u>1&&d>0||d>1&&u>0?a:null}
+}
+function relation(p){
+const home=people[homeId]
+if(!home||p===home)return ''
+const who=(home.words[0]||home.name)+'’s '
+const direct=blood(home,p)
+if(direct)return who+direct.word+(direct.via?' · through '+direct.via.name:'')
+if(home.partners.includes(p))return who+'partner'
+for(const a of p.partners){const r=a&&blood(home,a);if(r)return 'Partner of '+(r.word==='self'?home.words[0]:who+r.word+', '+a.name)}
+for(const a of home.partners){const r=a&&blood(a,p);if(r)return r.word+' of '+who+'partner, '+a.name}
+return ''
+}
+function show(i,again=false){
  const p=people[i],d=$('panel')
  $('q').blur()
- if(!d.open)trail=[]
- const bar='<div class=bar>'+(trail.length?'<button onclick="trail.pop();show(trail.pop())">‹ Back</button>':'<small>Family tree</small>')+'<button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div>'
+ if(!d.open&&!again)trail=[]
+ const bar='<div class=bar>'+(trail.length?'<button onclick="history.back()">‹ Back</button>':'<small>Family tree</small>')+'<button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div>'
  const name=esc(p.name)+(i===492?' (Anne)':'')
  const dates=life(p).trim().replace(/^– /,'Died ').replace(/ –$/,'').replace(/^–$/,'')
  const actions='<div class=actions><button class=on onclick="center('+i+')">View tree</button><button onclick="saveHome('+i+')">'+(i===homeId?'Starting person':'Start here')+'</button></div>'
  const titles=i===492?['Growing up in Zeist','','From Surabaya to the Netherlands','Life in England']:[]
  const story=p.notes?'<section class=bio><h3>Family memories</h3>'+p.notes.split('\n\n').map((t,j)=>(titles[j]?'<h4>'+titles[j]+'</h4>':'')+'<p>'+esc(t)+'</p>').join('')+'<cite>Dutch family history · '+(i===563?'David’s recollections, 2022, p. 2':'Emmy’s conversation, 25 January 2023, and David’s recollections, 2022, pp. 1–2')+'</cite></section>':''
  const facts=p.events.length?'<h3>Life events</h3>'+p.events.map(e=>'<p>'+eventText(e)+'</p>').join(''):''
- d.innerHTML=bar+'<h1 id=profileName>'+name+'</h1>'+(dates?'<div class=dates>'+dates+'</div>':'')+actions+story+facts+relatives(p)
- trail.push(i);if(!d.open)d.showModal();d.scrollTop=0;d.querySelector(".bar button").focus({preventScroll:true})
+ d.innerHTML=bar+'<h1 id=profileName>'+name+'</h1>'+(dates?'<div class=dates>'+dates+'</div>':'')+(relation(p)?'<p class=relation>'+esc(relation(p).replace(/^./,c=>c.toUpperCase()))+'</p>':'')+actions+story+facts+relatives(p)
+ if(!d.open&&!again)remember();trail.push(i);record(true);if(!d.open)d.showModal();d.scrollTop=0;d.querySelector(".bar button").focus({preventScroll:true})
 }
 function ancestry(p,seen=new Set()){
  const next=new Set(seen).add(p)
@@ -226,26 +335,46 @@ function fan(){
  const box=depth===1?'-160 -82 320 164':[-R-6,-R-6,2*R+12,R+Math.max(75,.26*R)+14].join(' ')
  return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="68" fill="#254b40"/><text style="fill:white;font-size:38px" text-anchor="middle" y="12">'+esc(initials)+'</text></g></svg></div>'+(depth===1?'<center>No parents recorded</center>':'')+'<h3>'+(root===homeId?'Starting person':'Viewing')+' · '+depth+(depth===1?' generation':' generations')+'</h3>'+row(p)+relatives(p)
 }
+const when=d=>{const m=d.toUpperCase().match(/(?:(\d{1,2}) )?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/);return m?('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3+1)*100+Number(m[1]||0):0}
+function timeline(all){
+const kinds={All:null,Births:['BIRT','BAPM','CHR'],Marriages:['MARR','DIV'],Deaths:['DEAT','BURI']}
+const list=all.filter(({e})=>!kinds[eventKind]||kinds[eventKind].includes(e.kind)).sort((x,y)=>{const a=year(x.e.date),b=year(y.e.date);return !a||!b?!a-!b:(newest?-1:1)*(a-b||when(x.e.date)-when(y.e.date))})
+const chips='<div class=seg role=group aria-label="Filter events">'+Object.keys(kinds).map(x=>'<button aria-pressed="'+(x==eventKind)+'" onclick="eventKind=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'
+const order='<button class=order onclick="newest=!newest;render()">'+(newest?'Newest first ↓':'Oldest first ↑')+'</button>'
+return chips+order+grouped(list,({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'?',({a,e})=>'<button class="row event" onclick="show('+a.i+')"><i aria-hidden="true">'+esc(year(e.date)||'?')+'</i><span>'+esc(a.name.replace(/^\?+\s*/,'')||'Unknown')+'<b>'+esc(eventText(e))+'</b></span></button>')
+}
 function render(k=page){
-page=k;nav();$('q').parentElement.hidden=!picking&&k!=='Search';$('change').hidden=picking&&homeId===null
+page=k;nav();$('q').parentElement.hidden=!picking&&k!=='Search'&&k!=='People';$('change').hidden=picking&&homeId===null
 const saved=people[homeId]
 const firstName=saved?.name.trim().replace(/^\?+\s*/, '').split(/\s+/)[0]
 $('change').innerHTML=picking?'Cancel':'<span>'+esc(firstName||'Choose person')+'</span>'+icon('M6 9l6 6 6-6')
 $('change').setAttribute('aria-label',picking?'Cancel':'Choose starting person, currently '+saved?.name)
 $('change').onclick=picking?()=>center(root):choose
-$('q').placeholder=picking?'Search for a name':'Search by name, place or year'
+$('q').placeholder=picking?'Search for a name':k==='People'?'Search people':'Search by name, place or year'
 let p=people[root],html='',events=()=>people.flatMap(a=>a.events.map(e=>({a,e})))
 if(k=='Tree')html=fan()
 if(k=='People')html=picking?picker():directory()
-if(k=='Timeline')html=events().sort((x,y)=>(year(x.e.date)||9999)-(year(y.e.date)||9999)).map(({a,e})=>'<article>'+btn(a)+' '+eventText(e)+'</article>').join('')
-if(k=='Search')html=norm($('q').value)?directory():'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(row).join('')+'<h3>Browse</h3><button class="row" onclick="render(&quot;Places&quot;);scrollTo(0,0)">Places</button>'
-if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.place,(map.get(e.place)||new Set).add(a));html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary>'+esc(x)+' · '+l.size+'</summary>'+[...l].map(btn).join('')+'</details>').join('')}
+if(k=='Timeline')html=timeline(events())
+if(k=='Search')html=norm($('q').value)?directory():'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(p=>row(p)).join('')+'<h3>Browse</h3><button class="row" onclick="places()">Places</button>'
+if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.place,(map.get(e.place)||new Set).add(a));html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary>'+esc(x)+' · '+l.size+'</summary>'+[...l].map(p=>btn(p)).join('')+'</details>').join('')}
 
 
 $('out').innerHTML=(['Tree','People','Search'].includes(k)?'':'<h2>'+k+'</h2>')+(html||'No records for this view.')
 if(k=='Tree'&&!listMode)openChart()
 }
-$('q').oninput=()=>{limit=20;render(picking?'People':'Search');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree()
+addEventListener('popstate',e=>{
+const state=e.state
+if(!state)return
+restoring=true
+const moved=page!==state.page||root!==state.root
+root=state.root;picking=false
+if(moved){$('q').value=state.q;render(state.page)}
+if(state.trail.length){trail=state.trail.slice(0,-1);show(state.trail.at(-1),true)}
+else{$('panel').close();if(moved)scrollTo(0,state.y)}
+restoring=false
+})
+$('panel').addEventListener('close',()=>{const n=history.state?.trail.length;if(n&&!$('panel').open)history.go(-n)})
+$('q').oninput=()=>{limit=20;render(picking||page==='People'?'People':'Search');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree();history.replaceState({page,root,trail:[],q:'',y:0},'');ready=true
 let lastTap,firstTouch
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1||e.target.closest('input,select,textarea,[contenteditable]')){lastTap=firstTouch=null;return}
