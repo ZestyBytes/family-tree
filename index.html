@@ -142,6 +142,7 @@ header button#change.avatar svg{width:22px;height:22px}
 summary span{flex:1;font-size:17px;font-weight:600}summary b{display:block;font-size:14px;font-weight:400;color:var(--muted)}
 summary em{font-style:normal;color:var(--muted);font-size:15px}summary::after{content:'›';font-size:22px;color:var(--muted);transition:transform .2s}details[open] summary::after{transform:rotate(90deg)}
 #out details .row{padding-left:32px;border-top:1px solid var(--sep);border-bottom:0;border-radius:0!important}
+dialog h1{margin-bottom:2px}#profileName:focus,#profileName:focus-visible{outline:none!important}.subtitle{margin:0;font-size:15px;color:var(--muted)}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -251,11 +252,12 @@ function generationList(tree){
  }
  return html+(tree.depth===1?'<p>No parents recorded.</p>':'')+relatives(tree.p,true)
 }
-const bonds={'0-726':{type:'married',word:{726:'wife'}},'685-738':{type:'partner',step:true},'246-725':{type:'married',word:{725:'wife'}},'246-727':{type:'former'}}
+const bonds={'0-726':{type:'married',word:{726:'wife'}},'0-685':{type:'former'},'685-738':{type:'partner',step:true},'246-725':{type:'married',word:{725:'wife'}},'246-727':{type:'former'}}
 const bond=(a,b)=>bonds[Math.min(a.i,b.i)+'-'+Math.max(a.i,b.i)]
 const married=p=>p.partners.filter(a=>a&&(bond(p,a)?.type==='married'||bond(p,a)?.step))
-const stepParents=p=>[...new Set(p.parents.filter(Boolean).flatMap(married))].filter(a=>!p.parents.includes(a))
-const stepChildren=p=>[...new Set(married(p).flatMap(a=>a.children))].filter(a=>a&&!p.children.includes(a))
+const bothKnown=c=>c.parents.filter(Boolean).length>1
+const stepParents=p=>[...new Set(bothKnown(p)?p.parents.filter(Boolean).flatMap(married):[])].filter(a=>!p.parents.includes(a))
+const stepChildren=p=>[...new Set(married(p).flatMap(a=>a.children))].filter(a=>a&&!p.children.includes(a)&&bothKnown(a))
 function relatives(p,skip=false){
  const list=(label,group)=>group.length?'<h3>'+label+'</h3>'+group.map(a=>row(a)).join(''):''
  const parents=p.parents.filter(Boolean)
@@ -356,8 +358,8 @@ function show(i,again=false){
  const titles=i===492?['Growing up in Zeist','','From Surabaya to the Netherlands','Life in England']:[]
  const story=p.notes?'<section class=bio><h3>Family memories</h3>'+p.notes.split('\n\n').map((t,j)=>(titles[j]?'<h4>'+titles[j]+'</h4>':'')+'<p>'+esc(t)+'</p>').join('')+'<cite>Dutch family history · '+(i===563?'David’s recollections, 2022, p. 2':'Emmy’s conversation, 25 January 2023, and David’s recollections, 2022, pp. 1–2')+'</cite></section>':''
  const facts=lifeEvents(p)
- d.innerHTML=bar+'<h1 id=profileName>'+name+'</h1>'+(dates?'<div class=dates>'+dates+'</div>':'')+(relation(p)?'<p class=relation>'+esc(relation(p).replace(/^./,c=>c.toUpperCase()))+'</p>':'')+actions+story+facts+relatives(p)
- if(!d.open&&!again)remember();trail.push(i);record(true);if(!d.open)d.showModal();d.scrollTop=0;d.querySelector(".bar button").focus({preventScroll:true})
+ d.innerHTML=bar+'<h1 id=profileName tabindex=-1>'+name+'</h1>'+([relation(p).replace(/^./,c=>c.toUpperCase()),dates].some(Boolean)?'<p class=subtitle>'+esc([relation(p).replace(/^./,c=>c.toUpperCase()),dates].filter(Boolean).join(' · '))+'</p>':'')+actions+story+facts+relatives(p)
+ if(!d.open&&!again)remember();trail.push(i);record(true);if(!d.open)d.showModal();d.scrollTop=0;$('profileName').focus({preventScroll:true})
 }
 function ancestry(p,seen=new Set()){
  const next=new Set(seen).add(p)
