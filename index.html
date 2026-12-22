@@ -148,6 +148,8 @@ header{padding-top:calc(env(safe-area-inset-top) + 20px)}.index{top:env(safe-are
 .caption{margin:6px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 #panel .actions{grid-template-columns:repeat(3,1fr)}#panel .actions .share{grid-column:auto}#panel .actions button{padding:0 4px;font-size:14px}
 .bar+h1{margin-top:-6px}
+.install{background:var(--card);border-radius:var(--r);padding:12px 16px;margin:0 0 8px}.install strong{display:block;font:600 16px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:0;margin:0}.install p{margin:4px 0 8px;font-size:14px;color:var(--muted)}.install div{display:flex;justify-content:flex-end;gap:8px}
+#out .install button{min-height:36px;height:36px;padding:0 16px;background:var(--fill);color:var(--tint)}#out .install button.go{background:var(--tint);color:#fff}
 </style>
 <div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -485,6 +487,31 @@ function labels(){
  }
 }
 let base=1,slices=[]
+// A one-off tip for phones still using the browser. Nothing on computers or once installed.
+let installPrompt=null
+const agent=navigator.userAgent
+const device=/iPhone|iPad|iPod/.test(agent)||/Macintosh/.test(agent)&&navigator.maxTouchPoints>1?'ios':/Android/.test(agent)?'android':''
+function installed(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}
+function installTip(){
+ let hidden=false
+ try{hidden=!!localStorage.getItem('installTip')}catch{}
+ if(!device||installed()||hidden)return ''
+ const steps=device==='ios'?'Tap <b>Share</b> (it may be under <b>•••</b>), then <b>Add to Home Screen</b>.':installPrompt?'Open it like any other app on your phone.':'Tap your browser’s <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>.'
+ return '<aside class=install><strong>Add to your home screen</strong><p>'+steps+' If you opened this inside another app, open it in '+(device==='ios'?'Safari':'Chrome')+' first.</p><div>'+(installPrompt?'<button class=go onclick="install()">Install</button>':'')+'<button onclick="dismissTip()">Got it</button></div></aside>'
+}
+function dismissTip(){
+ try{localStorage.setItem('installTip','1')}catch{}
+ document.querySelector('.install')?.remove()
+}
+async function install(){
+ const prompt=installPrompt
+ installPrompt=null
+ prompt.prompt()
+ if((await prompt.userChoice).outcome==='accepted')dismissTip()
+ else if(page==='Tree')render()
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(ready&&page==='Tree'&&!picking)render()})
+addEventListener('appinstalled',dismissTip)
 function fan(){
  const full=ancestry(people[root]),p=full.p
  if(listMode)return generationList(full)
@@ -517,7 +544,7 @@ function fan(){
  const first=p.words[0]||p.name
  const toolbar='<footer class=tools><button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><button id=scale aria-label="Reset zoom" onclick="openChart()">100%</button><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button></footer>'
  const box=!deep?'-180 -92 360 184':[-R-4,-R-4,2*R+8,R+Math.max(C+4,.26*R)+8].join(' ')
- return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<p class=caption>'+esc((root===homeId?'':first+'’s tree · ')+full.depth+(full.depth===1?' generation':' generations'))+'</p>'+relatives(p)+'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(a=>row(a)).join('')
+ return installTip()+toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<p class=caption>'+esc((root===homeId?'':first+'’s tree · ')+full.depth+(full.depth===1?' generation':' generations'))+'</p>'+relatives(p)+'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(a=>row(a)).join('')
 }
 const when=d=>{const m=d.toUpperCase().match(/(?:(\d{1,2}) )?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/);return m?('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3+1)*100+Number(m[1]||0):0}
 function timeline(all){
