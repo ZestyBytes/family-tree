@@ -132,6 +132,8 @@ header button#change.avatar svg{width:22px;height:22px}
 #stage text,#stage text.name{font-weight:300;letter-spacing:.1px;fill:#0f2e2c}#stage text .when{fill:#4d6660}#stage g:last-child text{fill:#fff;font-weight:400}
 #stage{overscroll-behavior:auto}
 #out .tools #scale{width:auto;min-width:56px;padding:0;background:transparent;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+#out footer.tools{justify-content:flex-end;gap:4px;padding:4px 0}
+#out .tools button{height:36px;width:36px;min-height:36px}#out .tools #scale{height:36px;width:auto}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -213,7 +215,6 @@ icons[3]='M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
 const pages=['Tree','People','Timeline','Search']
 function go(i){remember();picking=false;$('q').value='';limit=20;render(pages[i]);record();scrollTo(0,0);if(i===3)$('q').focus();else $('out').focus({preventScroll:true})}
 let listMode=false
-try{listMode=localStorage.getItem('treeLayout')==='list'}catch{}
 let ready=false,restoring=false
 function remember(){if(ready&&!restoring&&history.state&&!history.state.trail.length)history.replaceState({...history.state,q:$('q').value,y:scrollY},'')}
 function record(profile=false){
@@ -443,7 +444,7 @@ function fan(){
  }
  draw(tree,0,-1.82,1.82,0)
  const first=p.words[0]||p.name
- const toolbar='<footer class=tools>'+layoutButton()+'<button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><button id=scale aria-label="Reset zoom" onclick="openChart()">100%</button><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button><button class=fit onclick="magnify(0)">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'Fit</button></footer>'
+ const toolbar='<footer class=tools><button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><button id=scale aria-label="Reset zoom" onclick="openChart()">100%</button><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button></footer>'
  const box=!deep?'-180 -92 360 184':[-R-4,-R-4,2*R+8,R+Math.max(C+4,.26*R)+8].join(' ')
  return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<h3>'+(root===homeId?'Starting person':'Viewing')+' · '+full.depth+(full.depth===1?' generation':' generations')+'</h3>'+row(p)+relatives(p)
 }
