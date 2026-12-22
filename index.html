@@ -127,6 +127,9 @@ footer.tools{position:static}
 #out .index{gap:2px;padding:4px 0}#out .index button{min-width:36px;padding:0 8px;background:transparent}
 #out .tools button,#out .tools #layout,#out .tools .fit{border-radius:20px}
 #out .more{font-size:15px}
+header button#change.avatar{width:40px;height:40px;min-height:40px;padding:0;margin:2px 0 0;justify-content:center;border-radius:50%;background:var(--tint);color:#fff;font-size:14px;font-weight:600}
+header button#change.avatar svg{width:22px;height:22px}
+#stage text,#stage text.name{font-weight:300;letter-spacing:.1px;fill:#0f2e2c}#stage text .when{fill:#4d6660}#stage g:last-child text{fill:#fff;font-weight:400}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -376,14 +379,35 @@ function magnify(factor){
  $('scale').textContent=Math.round(zoom*100)+'%'
  labels()
 }
+// Names keep the same size on screen at every zoom; a fuller form appears once it fits.
 function labels(){
  const svg=$('stage').querySelector('svg'),scale=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width
+ const W=150,target=13,isDate=x=>/\d{4}/.test(x)
  for(const t of svg.querySelectorAll('text.name')){
-  const small=parseFloat(t.style.fontSize)*scale<6
-  t.style.display=small?'none':''
+  const {m,arc,forms}=slices[t.dataset.n]
+  const fit=(lines,upright)=>{
+   const widest=Math.max(...lines.map(x=>x.length*(isDate(x)?.82:/^[^a-z]{1,3}$/.test(x)?1.55:1)))
+   const room=upright?Math.min(arc*.8,260):W-14,height=upright?W-18:arc*.82
+   return Math.min(target,room*scale/(.52*widest),height*scale/(lines.length*1.15))
+  }
+  let best=null
+  for(const least of [11,9,8]){
+   for(const lines of forms){
+    const up=fit(lines,true),along=fit(lines,false),upright=Math.abs(m)<.8?up>=Math.min(along,least):up>along
+    const px=upright?up:along
+    if(px>=least){best={lines,px,upright};break}
+   }
+   if(best)break
+  }
+  t.style.display=best?'':'none'
+  if(!best){t.textContent='';continue}
+  const size=best.px/scale,turn=m*180/Math.PI+(best.upright?0:m<0?90:-90),n=best.lines.length
+  t.setAttribute('transform','translate('+t.dataset.at+') rotate('+turn+')')
+  t.style.fontSize=size+'px'
+  t.innerHTML=best.lines.map((x,i)=>'<tspan x="0" y="'+((i-(n-1)/2)*size*1.15+size*.35)+'"'+(isDate(x)?' class=when style="font-size:'+size*.84+'px"':'')+'>'+esc(x)+'</tspan>').join('')
  }
 }
-let generations=3
+let generations=3,slices=[]
 function trim(node,n){return {p:node.p,branches:n?node.branches.map(b=>trim(b,n-1)):[]}}
 function fan(){
  const full=ancestry(people[root]),p=full.p
@@ -394,6 +418,7 @@ function fan(){
  const leaves=n=>Math.max(1,n.branches.reduce((v,b)=>v+leaves(b),0))
  const palette=[168,204,24,342,258,81]
  let s=''
+ slices=[]
  function draw(node,l,start,end,shade){
  let a=start
  const total=node.branches.reduce((v,b)=>v+Math.sqrt(leaves(b)),0)
@@ -403,16 +428,11 @@ function fan(){
  const fill='hsl('+palette[color]+', '+(color===2?70:43)+'%, '+Math.min(88,66+l*3+(j%2)*4)+'%)'
  const big=+(span>Math.PI)
  const path='M'+point(r,a)+' L'+point(t,a)+' A'+t+' '+t+' 0 '+big+' 1 '+point(t,b)+' L'+point(r,b)+' A'+r+' '+r+' 0 '+big+' 0 '+point(r,a)+'Z'
- const w=person.words,lines=(w.length>1?[w[0],w.at(-1)]:[w[0]||'Unknown'])
- const dates=life(person).trim().replace(/^– /,'d. ').replace(/ –$/,'')
- if(dates&&dates!=='–')lines.push(dates)
- // Upright across the section near the top, along the spoke towards the sides.
- const arc=span*(r+W/2),upright=Math.abs(m)<.8&&arc>110
- const room=upright?Math.min(arc*.8,240):W-16,height=upright?W-20:arc*.85
- const size=Math.min(30,room/(.56*Math.max(...lines.map((x,i)=>i===2?x.length*.75:x.length))),height/(lines.length*1.1))
- const turn=m*180/Math.PI+(upright?0:m<0?90:-90)
- const words=lines.map((x,i)=>'<tspan x="0" y="'+((i-(lines.length-1)/2)*size*1.1+size*.35)+'"'+(i===2?' style="font-size:'+size*.75+'px"':'')+'>'+esc(x)+'</tspan>').join('')
- s+='<g onclick="show('+person.i+')"><title>'+esc(person.name)+'</title><path fill="'+fill+'" stroke="#fbfaf5" stroke-width="3" d="'+path+'"/><text class=name text-anchor="middle" transform="translate('+point(r+W/2,m)+') rotate('+turn+')" style="font-size:'+size+'px">'+words+'</text></g>'
+ const w=person.words.length?person.words:['Unknown'],dates=life(person).trim().replace(/^– /,'d. ').replace(/ –$/,'').replace(/^–$/,'')
+ const first=w[0],last=w.length>1?w.at(-1):''
+ const full=last?[first,last]:[first]
+ slices.push({m,arc:span*(r+W/2),forms:[dates?[...full,dates]:full,full,[last?first[0]+'. '+last:first],[first[0]+(last?last[0]:'')]]})
+ s+='<g onclick="show('+person.i+')"><title>'+esc(person.name)+'</title><path fill="'+fill+'" stroke="#fbfaf5" stroke-width="1" vector-effect="non-scaling-stroke" d="'+path+'"/><text class=name text-anchor="middle" data-n="'+(slices.length-1)+'" data-at="'+point(r+W/2,m)+'"></text></g>'
  draw(child,l+1,a,b,color);a=b
  })
  }
@@ -464,7 +484,9 @@ function render(k=page){
 page=k;nav();$('q').parentElement.hidden=!picking&&k!=='Search'&&k!=='People';$('change').hidden=picking&&homeId===null
 const saved=people[homeId]
 const firstName=saved?.name.trim().replace(/^\?+\s*/, '').split(/\s+/)[0]
-$('change').innerHTML=picking?'Cancel':'<span>'+esc(firstName||'Choose person')+'</span>'+icon('M6 9l6 6 6-6')
+const initials=saved?.words.length?saved.words[0][0]+(saved.words.length>1?saved.words.at(-1)[0]:''):''
+$('change').classList.toggle('avatar',!picking)
+$('change').innerHTML=picking?'Cancel':initials?esc(initials.toUpperCase()):icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')
 $('change').setAttribute('aria-label',picking?'Cancel':'Choose starting person, currently '+saved?.name)
 $('change').onclick=picking?()=>center(root):choose
 $('q').placeholder=picking?'Search for a name':k==='People'?'Search people':'Search by name, place or year'
