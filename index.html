@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Family Tree</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#fbfaf5">
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Family Tree</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#fbfaf5">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" sizes="32x32" href="./tree-32.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -43,9 +43,13 @@ footer.tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:nowrap;align
 .tools .fit{display:flex;justify-content:center;align-items:center;gap:6px;width:63px;font-size:15px;background:#e7eee7}.fit svg{width:17px;height:17px}
 #stage{overscroll-behavior:contain;margin-top:12px}#stage svg{height:auto;max-width:none}#stage:has(circle:only-of-type){scrollbar-width:thin}
 @media(max-width:350px){.tools span{font-size:12px}.tools .fit{width:46px}.fit svg{display:none}}
-#change{display:flex;align-items:center;gap:5px;max-width:53%;height:44px;margin:-5px 0 0;padding:0 3px;font-size:14px}#change span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#change svg{flex:none;width:19px;height:19px;margin:0}#change svg:last-child{width:15px}header strong{font-size:29px}header em{color:#397766}#stage text{fill:#102f30}.start .on{margin-top:22px}@media(max-width:355px){header strong{font-size:24px}#change{max-width:50%}}</style>
+#change{display:flex;align-items:center;gap:5px;max-width:53%;height:44px;margin:-5px 0 0;padding:0 3px;font-size:14px}#change span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#change svg{flex:none;width:19px;height:19px;margin:0}#change svg:last-child{width:15px}header strong{font-size:29px}header em{color:#397766}#stage text{fill:#102f30}.start .on{margin-top:22px}@media(max-width:355px){header strong{font-size:24px}#change{max-width:50%}}#layout{display:flex;align-items:center;justify-content:center;gap:7px;width:auto;padding:0 13px;background:#e4eee8;font-size:16px;font-weight:600;margin-right:auto}#layout svg{height:20px;width:20px}#layout+span{margin:0 6px}
+#out:focus{outline:none}:focus-visible:not(main){outline:3px solid #166496;outline-offset:-3px}button,select,summary{scroll-margin:75px 0 110px}
+.row span{font-size:1.1rem}.row b{font-size:.94rem;white-space:normal;line-height:1.4;color:#4e6059}.row i{font-size:1.06rem}.row{min-height:64px}nav button{font-size:.82rem;color:#475e55}nav button.on{border-color:var(--green);background:#ecf3ee}h3,small{font-size:.78rem;letter-spacing:1.1px;color:#765333}header button#change{font-size:1rem}.start{text-align:center;max-width:450px;margin:1.2rem auto}.start img{border-radius:16px;margin-bottom:18px}.start p{font-size:1.05rem;line-height:1.6}.start button,.actions button,select{font-size:1rem;min-height:48px}header input{font-size:1.0625rem;min-height:48px}.bar button{font-size:1rem}#stage{max-height:65dvh}
+@media(max-width:360px){#layout{padding:0 8px}.tools .fit svg{display:none}.tools .fit{width:44px}nav button{font-size:.75rem}header strong{font-size:24px}}
+</style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
-<nav id=menu></nav><main id=out></main><dialog id=panel></dialog>
+<main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let people=[],root=0,zoom=1,page='Tree',media=[],demo=false,catalog=[]
@@ -63,7 +67,7 @@ p.lookup=norm(p.name+(p.i===492?' Anne Bassett Anne Muller Petronnella Bassett '
 function row(p){
 let n=p.name.replace(/^\?+\s*/,'')||'Unknown',parts=n.split(/\s+/),initials=parts[0][0]+(parts.length>1?parts.at(-1)[0]:'')
 let dates=life(p).trim().replace(/^– /,'d. ').replace(/ –$/,'').replace(/^–$/,'')
-return '<button class="row" onclick="show('+p.i+')"><i>'+esc(initials)+'</i><span>'+esc(n)+'<b>'+esc([p.notes?'Family memories':'',/^\?/.test(p.name)?'Partial name':'',dates,p.place].filter(Boolean).join(' · '))+'</b></span></button>'}
+return '<button class="row" onclick="show('+p.i+')"><i aria-hidden="true">'+esc(initials)+'</i><span>'+esc(n)+'<b>'+esc([p.notes?'Family memories':'',/^\?/.test(p.name)?'Partial name':'',dates,clue(p),p.place].filter(Boolean).join(' · '))+'</b></span></button>'}
 let limit=20
 function directory(){
 let query=norm($('q').value),terms=query.split(' '),list=people.filter(p=>terms.every(t=>p.lookup.includes(t)))
@@ -94,7 +98,7 @@ function pickRow(p){
 }
 function picker(){
  if(norm($('q').value)||limit>20)return directory()
- return '<section class=start><h2>Who should the tree start with?</h2><p>Your choice is saved on this device.</p><button class=on onclick="browseAll()">Browse all names</button></section>'
+ return '<section class=start><img src="./tree-192.png" width="66" height="66" alt=""><h2>Where would you like to start?</h2><p>Choose yourself or a relative. Home brings you back to that person on this device.</p><button class=on onclick="browseAll()">Browse all names</button></section>'
 }
 function browseAll(){limit=30;$('out').innerHTML=directory()}
 function nav(){
@@ -104,10 +108,42 @@ function nav(){
 
 icons[3]='M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6'
 const pages=['Tree','People','Timeline','Search']
-function go(i){picking=false;$('q').value='';limit=20;render(pages[i]);scrollTo(0,0);if(i===3)$('q').focus()}
-function relatives(p){return ['parents','partners','children'].map(k=>p[k].some(Boolean)?'<h3>'+k+'</h3>'+p[k].filter(Boolean).map(row).join(''):'').join('')}
+function go(i){picking=false;$('q').value='';limit=20;render(pages[i]);scrollTo(0,0);if(i===3)$('q').focus();else $('out').focus({preventScroll:true})}
+let listMode=false
+try{listMode=localStorage.getItem('treeLayout')==='list'}catch{}
+function switchLayout(){
+ listMode=!listMode
+ try{localStorage.setItem('treeLayout',listMode?'list':'chart')}catch{}
+ render('Tree');scrollTo(0,0);$('layout').focus({preventScroll:true})
+}
+function layoutButton(){
+ return '<button id=layout onclick="switchLayout()">'+icon(listMode?icons[0]:'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11')+(listMode?'Chart':'List')+'</button>'
+}
+function generationList(tree){
+ let html='<footer class=tools>'+layoutButton()+'<span>'+tree.depth+(tree.depth===1?' generation':' generations')+'</span></footer><h3>Viewing</h3>'+row(tree.p)
+ let level=tree.branches,step=1
+ while(level.length){
+ const unique=[...new Set(level.map(n=>n.p))]
+ const heading=['','Parents','Grandparents','Great-grandparents'][step]||((step-2)+'× great-grandparents')
+ html+='<h3>'+heading+' · '+unique.length+'</h3>'+unique.map(row).join('')
+ level=level.flatMap(n=>n.branches);step++
+ }
+ return html+(tree.depth===1?'<p>No parents recorded.</p>':'')+relatives(tree.p,true)
+}
+function relatives(p,skip=false){
+ const siblings=[...new Set(p.parents.filter(Boolean).flatMap(a=>a.children))].filter(a=>a!==p)
+ const groups=[['Parents',skip?[]:p.parents],['Partners',p.partners],['Children',p.children],['Siblings &amp; half-siblings',siblings]]
+ return groups.map(([label,group])=>group.some(Boolean)?'<h3>'+label+'</h3>'+group.filter(Boolean).map(row).join(''):'').join('')
+}
+const counts=new Map()
+for(const p of people)counts.set(p.key,1+(counts.get(p.key)||0))
+function clue(p){
+ if(counts.get(p.key)<2)return ''
+ const a=p.parents.find(Boolean),b=p.partners[0],c=p.children[0]
+ return a?'Child of '+a.name:b?'Partner of '+b.name:c?'Parent of '+c.name:''
+}
 let btn=row,year=d=>d?.match(/\b\d{4}\b/)?.[0]||'',life=p=>['BIRT','DEAT'].map(k=>year(p.events.find(e=>e.kind==k)?.date)).join(' – '),eventText=e=>esc([({BIRT:'Birth',DEAT:'Death',MARR:'Marriage',RESI:'Residence',BURI:'Burial',CHR:'Christening',OCCU:'Occupation',DIV:'Divorce',EVEN:'Event',IMMI:'Immigration',EMIG:'Emigration',CENS:'Census',BAPM:'Baptism',_EMPLOY:'Employment',_MILT:'Military service',_SEPR:'Separation'})[e.kind],e.date,e.place,e.detail].filter(Boolean).join(' · '))
-function center(i){$('q').blur();picking=false;scrollTo(0,0);root=i;$('panel').close();$('q').value='';zoom=1;render('Tree')}
+function center(i){$('q').blur();picking=false;scrollTo(0,0);root=i;$('panel').close();$('q').value='';zoom=1;render('Tree');$('out').focus({preventScroll:true})}
 function show(i){
  const p=people[i],d=$('panel')
  $('q').blur()
@@ -119,8 +155,8 @@ function show(i){
  const titles=i===492?['Growing up in Zeist','','From Surabaya to the Netherlands','Life in England']:[]
  const story=p.notes?'<section class=bio><h3>Family memories</h3>'+p.notes.split('\n\n').map((t,j)=>(titles[j]?'<h4>'+titles[j]+'</h4>':'')+'<p>'+esc(t)+'</p>').join('')+'<cite>Dutch family history · '+(i===563?'David’s recollections, 2022, p. 2':'Emmy’s conversation, 25 January 2023, and David’s recollections, 2022, pp. 1–2')+'</cite></section>':''
  const facts=p.events.length?'<h3>Life events</h3>'+p.events.map(e=>'<p>'+eventText(e)+'</p>').join(''):''
- d.innerHTML=bar+'<h1>'+name+'</h1>'+(dates?'<div class=dates>'+dates+'</div>':'')+actions+story+facts+relatives(p)
- trail.push(i);if(!d.open)d.showModal();d.scrollTop=0
+ d.innerHTML=bar+'<h1 id=profileName>'+name+'</h1>'+(dates?'<div class=dates>'+dates+'</div>':'')+actions+story+facts+relatives(p)
+ trail.push(i);if(!d.open)d.showModal();d.scrollTop=0;d.querySelector(".bar button").focus({preventScroll:true})
 }
 function ancestry(p,seen=new Set()){
  const next=new Set(seen).add(p)
@@ -140,6 +176,7 @@ function magnify(factor){
 }
 function fan(){
  const tree=ancestry(people[root]),depth=tree.depth,p=tree.p
+ if(listMode)return generationList(tree)
  const R=75+120*(depth-1),point=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].join(',')
  const palette=[168,204,24,342,258,81]
  let s=''
@@ -162,9 +199,9 @@ function fan(){
  }
  draw(tree,0,-1.82,1.82,0)
  const initials=p.name.trim().split(/ +/).filter((x,i,a)=>!i||i===a.length-1).map(x=>x[0]).join('')
- const toolbar='<footer class=tools><span>'+depth+(depth===1?' generation':' generations')+'</span><button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><output id=scale>100%</output><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button><button class=fit onclick="magnify(0)">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'Fit</button></footer>'
+ const toolbar='<footer class=tools>'+layoutButton()+'<button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><output id=scale>100%</output><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button><button class=fit onclick="magnify(0)">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'Fit</button></footer>'
  const box=depth===1?'-160 -82 320 164':[-R-6,-R-6,2*R+12,R+Math.max(75,.26*R)+14].join(' ')
- return toolbar+'<div id=stage><svg viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="68" fill="#254b40"/><text style="fill:white;font-size:38px" text-anchor="middle" y="12">'+esc(initials)+'</text></g></svg></div>'+(depth===1?'<center>No parents recorded</center>':'')+'<h3>'+(root===homeId?'Starting person':'Viewing')+'</h3>'+row(p)+relatives(p)
+ return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="68" fill="#254b40"/><text style="fill:white;font-size:38px" text-anchor="middle" y="12">'+esc(initials)+'</text></g></svg></div>'+(depth===1?'<center>No parents recorded</center>':'')+'<h3>'+(root===homeId?'Starting person':'Viewing')+' · '+depth+(depth===1?' generation':' generations')+'</h3>'+row(p)+relatives(p)
 }
 function render(k=page){
 page=k;nav();$('q').parentElement.hidden=!picking&&k!=='Search';$('change').hidden=picking&&homeId===null
@@ -173,7 +210,7 @@ const firstName=saved?.name.trim().replace(/^\?+\s*/, '').split(/\s+/)[0]
 $('change').innerHTML=picking?'Cancel':'<span>'+esc(firstName||'Choose person')+'</span>'+icon('M6 9l6 6 6-6')
 $('change').setAttribute('aria-label',picking?'Cancel':'Choose starting person, currently '+saved?.name)
 $('change').onclick=picking?()=>center(root):choose
-$('q').placeholder=picking?'Find a name to start':'Search by name, place or year'
+$('q').placeholder=picking?'Search for a name':'Search by name, place or year'
 let p=people[root],html='',events=()=>people.flatMap(a=>a.events.map(e=>({a,e})))
 if(k=='Tree')html=fan()
 if(k=='People')html=picking?picker():directory()
@@ -183,7 +220,7 @@ if(k=='Places'){let map=new Map;for(let {a,e} of events())if(e.place)map.set(e.p
 
 
 $('out').innerHTML=(['Tree','People','Search'].includes(k)?'':'<h2>'+k+'</h2>')+(html||'No records for this view.')
-if(k=='Tree')magnify(0)
+if(k=='Tree'&&!listMode)magnify(0)
 }
 $('q').oninput=()=>{limit=20;render(picking?'People':'Search');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree()
 let lastTap,firstTouch
