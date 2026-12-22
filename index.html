@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Family Tree</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#fbfaf5">
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Family Tree</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#fbfaf5">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" sizes="32x32" href="./tree-32.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -104,6 +104,7 @@ dialog h1{font:700 28px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-seri
 nav#menu{gap:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--sep);background:#fbfbf8f0;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:none}
 nav#menu button,nav#menu button.on,nav#menu button:hover{height:52px;min-height:0;padding:4px 0;border:0;border-radius:var(--r);background:transparent;font-size:11px;font-weight:500;color:#6a7670}
 nav#menu button.on{color:var(--tint);font-weight:700}
+html,body,body *{touch-action:pan-x pan-y}
 </style>
 <header><button id=change onclick="choose()">Choose person</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -434,5 +435,8 @@ document.addEventListener('touchend',e=>{
  if(control)control.click()
  }
 },{capture:true,passive:false})
+for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,e=>e.preventDefault(),{passive:false})
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false})
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})
 document.addEventListener('dblclick',e=>{if(!e.target.closest('input,select,textarea'))e.preventDefault()},true)
 </script>
