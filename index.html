@@ -379,25 +379,26 @@ function magnify(factor){
 // Names keep the same size on screen at every zoom; a fuller form appears once it fits.
 function labels(){
  const svg=$('stage').querySelector('svg'),scale=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width
- const W=150,target=13,isDate=x=>/\d{4}/.test(x)
+ const W=150,target=slices.length>14?Math.min(13,40*scale):13,isDate=x=>/\d{4}/.test(x)
  for(const t of svg.querySelectorAll('text.name')){
-  const {m,arc,forms}=slices[t.dataset.n]
+  const {m,arc,forms,short}=slices[t.dataset.n]
   const fit=(lines,upright)=>{
-   const widest=Math.max(...lines.map(x=>x.length*(isDate(x)?.82:/^[^a-z]{1,3}$/.test(x)?1.55:1)))
+   const widest=Math.max(...lines.map(x=>x.length*(isDate(x)?.82:1)))
    const room=upright?Math.min(arc*.8,260):W-14,height=upright?W-18:arc*.82
    return Math.min(target,room*scale/(.52*widest),height*scale/(lines.length*1.15))
   }
   let best=null
-  for(const least of [11,9,8]){
-   for(const lines of forms){
-    const up=fit(lines,true),along=fit(lines,false),upright=Math.abs(m)<.8?up>=Math.min(along,least):up>along
-    const px=upright?up:along
-    if(px>=least){best={lines,px,upright};break}
-   }
+  const place=(lines,least)=>{
+   const up=fit(lines,true),along=fit(lines,false),upright=Math.abs(m)<.8?up>=Math.min(along,least):up>along
+   return {lines,px:upright?up:along,upright}
+  }
+  // Full names where they fit comfortably, otherwise "H. Muller" scaled to its section.
+  for(const least of [11,9]){
+   for(const lines of forms){const x=place(lines,least);if(x.px>=least){best=x;break}}
    if(best)break
   }
-  t.style.display=best?'':'none'
-  if(!best){t.textContent='';continue}
+  if(!best)best=place(short,0)
+  t.style.display=''
   const size=best.px/scale,turn=m*180/Math.PI+(best.upright?0:m<0?90:-90),n=best.lines.length
   t.setAttribute('transform','translate('+t.dataset.at+') rotate('+turn+')')
   t.style.fontSize=size+'px'
@@ -428,7 +429,8 @@ function fan(){
  const w=person.words.length?person.words:['Unknown'],dates=life(person).trim().replace(/^– /,'d. ').replace(/ –$/,'').replace(/^–$/,'')
  const first=w[0],last=w.length>1?w.at(-1):''
  const full=last?[first,last]:[first]
- slices.push({m,arc:span*(r+W/2),forms:[dates?[...full,dates]:full,full,[last?first[0]+'. '+last:first],[first[0]+(last?last[0]:'')]]})
+ const short=last?first[0]+'. '+last:first
+ slices.push({m,arc:span*(r+W/2),forms:[dates?[...full,dates]:full,full],short:dates?[short,dates]:[short]})
  s+='<g onclick="show('+person.i+')"><title>'+esc(person.name)+'</title><path fill="'+fill+'" stroke="#fbfaf5" stroke-width="1" vector-effect="non-scaling-stroke" d="'+path+'"/><text class=name text-anchor="middle" data-n="'+(slices.length-1)+'" data-at="'+point(r+W/2,m)+'"></text></g>'
  draw(child,l+1,a,b,color);a=b
  })
