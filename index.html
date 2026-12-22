@@ -257,7 +257,7 @@ function generationList(tree){
 const bonds={'0-726':{type:'married',word:{726:'wife'}},'0-685':{type:'former'},'685-738':{type:'partner',step:true},'246-725':{type:'married',word:{725:'wife'}},'246-727':{type:'former'}}
 const bond=(a,b)=>bonds[Math.min(a.i,b.i)+'-'+Math.max(a.i,b.i)]
 const married=p=>p.partners.filter(a=>a&&(bond(p,a)?.type==='married'||bond(p,a)?.step))
-const bothKnown=c=>c.parents.filter(Boolean).length>1
+const bothKnown=c=>c.parents.filter(Boolean).length>1||[736,737].includes(c.i)
 const stepParents=p=>[...new Set(bothKnown(p)?p.parents.filter(Boolean).flatMap(married):[])].filter(a=>!p.parents.includes(a))
 const stepChildren=p=>[...new Set(married(p).flatMap(a=>a.children))].filter(a=>a&&!p.children.includes(a)&&bothKnown(a))
 function relatives(p,skip=false){
