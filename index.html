@@ -153,6 +153,7 @@ header button#help{float:right;width:40px;height:40px;min-height:40px;margin:2px
 #out p.caption{margin:20px 0 4px;font-size:13px}
 #out p.caption:first-of-type{margin-top:6px}
 #out .start p.caption{margin:24px 0 0;font-size:13px}
+#out .caption button.credit{display:inline;width:auto;min-height:0;height:auto;padding:6px 0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;font:inherit;color:var(--tint);text-decoration:underline;text-underline-offset:2px}
 </style>
 <div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><button id=help aria-label="How to add to your home screen" onclick="help()" hidden>?</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog>
@@ -222,7 +223,7 @@ function pickRow(p){
 }
 function picker(){
  if(norm($('q').value)||limit>20)return directory()
- return '<section class=start><img src="./tree-192.png" width="66" height="66" alt=""><h2>Where would you like to start?</h2><p>Choose yourself or a relative. Home brings you back to that person on this device.</p><button class=on onclick="browseAll()">Browse all names</button><p class=caption>Gathered by David Bassett</p></section>'
+ return '<section class=start><img src="./tree-192.png" width="66" height="66" alt=""><h2>Where would you like to start?</h2><p>Choose yourself or a relative. Home brings you back to that person on this device.</p><button class=on onclick="browseAll()">Browse all names</button><p class=caption>Gathered by <button class=credit onclick="show(563)">David William Bassett</button></p></section>'
 }
 function browseAll(){limit=30;$('out').innerHTML=directory()}
 function nav(){
@@ -551,7 +552,7 @@ function fan(){
  const first=p.words[0]||p.name
  const toolbar='<footer class=tools><button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><button id=scale aria-label="Reset zoom" onclick="openChart()">100%</button><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button></footer>'
  const box=!deep?'-180 -92 360 184':[-R-4,-R-4,2*R+8,R+Math.max(C+4,.26*R)+8].join(' ')
- return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<p class=caption>'+esc((root===homeId?'':first+'’s tree · ')+full.depth+(full.depth===1?' generation':' generations'))+'</p>'+relatives(p)+'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(a=>row(a)).join('')+'<p class=caption>Gathered by David Bassett</p>'
+ return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<p class=caption>'+esc((root===homeId?'':first+'’s tree · ')+full.depth+(full.depth===1?' generation':' generations'))+'</p>'+relatives(p)+'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(a=>row(a)).join('')+'<p class=caption>Gathered by <button class=credit onclick="show(563)">David William Bassett</button></p>'
 }
 const when=d=>{const m=d.toUpperCase().match(/(?:(\d{1,2}) )?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/);return m?('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3+1)*100+Number(m[1]||0):0}
 function timeline(all){
