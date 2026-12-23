@@ -78,7 +78,7 @@ header button#change{height:var(--h);margin:0;padding:0 12px;background:var(--fi
 #out .order{margin:0 0 0 auto;padding:0 12px;background:transparent;color:var(--tint)}
 #out .row,#panel .row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:10px 16px;border-radius:0;border-bottom:1px solid var(--sep);background:var(--card);color:#193e35;font-weight:400;text-align:left}
 .row span{font-size:17px;font-weight:600}.row b{font-size:14px;font-weight:400}
-h3+.row,.index+.row,h2+.row,#out>.row:first-child{border-top-left-radius:var(--r)!important;border-top-right-radius:var(--r)!important}
+h3+.row,.timeline-head+.row,.index+.row,h2+.row,#out>.row:first-child{border-top-left-radius:var(--r)!important;border-top-right-radius:var(--r)!important}
 .row:not(:has(+.row)){border-bottom-left-radius:var(--r)!important;border-bottom-right-radius:var(--r)!important;border-bottom:0!important}
 #out .more,#out .start button,#out>button:not(.row):not(.order){width:100%;margin-top:12px;background:var(--fill);color:var(--tint)}
 #out .start button.on{background:var(--tint);color:#fff}
@@ -232,8 +232,8 @@ header .brand strong,header .brand strong em{width:auto;white-space:nowrap;font:
 #out .timeline-filters button span{position:relative;z-index:1}
 #out .timeline-filters button:active,#out .timeline-head .order:active{background:transparent;color:inherit}
 .timeline-head{position:relative;display:flex;align-items:center;min-height:34px;margin:10px 0 8px}
-#out .timeline-head h3.group{margin:0;flex:1;min-width:0}
-#out .timeline-head .order{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:44px;height:44px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+#out .timeline-head h3.group{margin:0 0 0 16px;flex:1;min-width:0}
+#out .timeline-head .order{position:absolute;right:16px;top:50%;transform:translateY(-50%);min-height:44px;height:44px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
 @media(max-width:380px){#out .timeline-filters button{font-size:15px;padding:0}}
 #photo .bar{gap:8px}
 #photo .bar .count{flex:1;margin:0;text-align:center}
