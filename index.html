@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Family Tree</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#f4f3ee">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="icon" sizes="32x32" href="./tree-32.png">
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Family Tree">
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>David’s Tree</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#f4f3ee">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7">
+<link rel="icon" sizes="32x32" href="./tree-32.png?v=7">
+<link rel="manifest" href="./manifest.webmanifest?v=7">
+<meta name="apple-mobile-web-app-title" content="David’s Tree">
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#faf8f1;color:#273931;font:15px/1.55 system-ui}header,nav,footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:14px 3%}header{border-bottom:1px solid #dedbd2}strong,h1,h2{font:normal 30px Georgia}strong{font-style:italic;margin-right:auto}button,label,input,select{font:inherit;font-size:14px;background:white;color:inherit;border:1px solid #dedbd2;padding:9px 15px;border-radius:30px;cursor:pointer}@media(hover:hover){button:hover,label:hover{background:#254b40;color:white}}.on,label{background:#254b40;color:white}main{margin:auto;width:94%;max-width:1200px}article{background:#fffdf8;border:1px solid #dedbd2;border-radius:18px;padding:18px;margin:10px auto;overflow-wrap:anywhere}small{color:#78634b;letter-spacing:1px}nav,footer{justify-content:center}#stage{overflow:auto;text-align:center}svg{vertical-align:middle}g{cursor:pointer}g:hover path{stroke:#315949;stroke-width:3}text{pointer-events:none;fill:#243b34;font:15px Georgia}dialog{width:min(440px,96%);border:0;border-radius:20px;background:#faf8f1;color:inherit;padding:24px}dialog::backdrop{background:#182e2644}img{max-width:100%;max-height:60vh}button{margin:2px}#notice{text-align:center;background:#ede9dc;padding:9px}p{white-space:pre-line}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}#gallery article{width:100%}
 #stage{max-height:66vh}svg{max-width:none}nav{padding:9px}#notice{font-size:13px}h3{text-transform:capitalize}#stage svg{min-width:680px} @media(min-width:950px){#stage svg{width:var(--fan)}}details{padding:14px}summary{cursor:pointer}
@@ -217,8 +217,11 @@ header button#help{float:right;width:40px;height:40px;min-height:40px;margin:2px
 #shareToast[hidden]{display:none!important}
 @media(max-width:350px){#panel .actions button{padding:0 6px;font-size:14px;gap:4px}#panel .actions button svg{width:16px;height:16px}}
 @media(min-width:700px){#panel .actions{max-width:420px}}
+header .brand{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px}
+header .brand img{width:32px;height:32px;border-radius:8px;flex:none;display:block}
+header .brand strong{width:auto;white-space:nowrap}
 </style>
-<div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><button id=help aria-label="How to add to your home screen" onclick="help()" hidden>?</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
+<div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><button id=help aria-label="How to add to your home screen" onclick="help()" hidden>?</button><span class=brand><img src="./tree-192.png?v=7" width="32" height="32" alt="" aria-hidden="true"><strong>Family <em>Tree</em></strong></span><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog><dialog id=photo aria-label="Photo"></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -292,7 +295,7 @@ function pickRow(p){
 }
 function picker(){
  if(norm($('q').value)||limit>20)return directory()
- return '<section class=start><img src="./tree-192.png" width="66" height="66" alt=""><h2>Where would you like to start?</h2><p>Choose yourself or a relative. Home brings you back to that person on this device.</p><button class=on onclick="browseAll()">Browse all names</button><p class=caption>Gathered by <button class=credit onclick="show(563)">David William Bassett</button></p></section>'
+ return '<section class=start><img src="./tree-192.png?v=7" width="66" height="66" alt=""><h2>Where would you like to start?</h2><p>Choose yourself or a relative. Home brings you back to that person on this device.</p><button class=on onclick="browseAll()">Browse all names</button><p class=caption>Gathered by <button class=credit onclick="show(563)">David William Bassett</button></p></section>'
 }
 function browseAll(){limit=30;$('out').innerHTML=directory()}
 function nav(){
@@ -427,7 +430,7 @@ if(toast){toast.hidden=!text;toast.textContent=text}
 async function share(i){
 const url=link(i),button=$('panel').querySelector('.share'),label='Share '+people[i].name
 try{
-if(navigator.share)await navigator.share({title:people[i].name+' · Family Tree',url})
+if(navigator.share)await navigator.share({title:people[i].name+' · David’s Tree',url})
 else{
 await navigator.clipboard.writeText(url)
 if(button){button.innerHTML=tickIcon;button.setAttribute('aria-label','Link copied');button.title='Link copied'}
