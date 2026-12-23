@@ -196,6 +196,27 @@ header button#help{float:right;width:40px;height:40px;min-height:40px;margin:2px
 .suggest .trap{position:absolute;left:-9999px;width:1px;height:1px}
 #sent:empty{display:none}
 #panel .actions+.actions{margin-top:8px}
+#panel .bar{gap:8px}
+#panel .bar .share{margin-left:auto;width:var(--h);height:var(--h);min-width:var(--h);min-height:var(--h);padding:0;border-radius:50%;background:var(--fill);color:var(--tint);display:grid;place-items:center}
+#panel .bar .share svg{display:block;width:20px;height:20px}
+#panel .bar button[aria-label=Close]{width:var(--h);height:var(--h);padding:0;border-radius:50%;font-size:24px}
+#panel h1{overflow-wrap:anywhere;padding-right:0}
+.bar+h1{margin-top:8px}
+#panel .subtitle{margin:2px 0 0}
+#panel .actions{grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 2px}
+#panel .actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;height:44px;padding:0 10px;font-size:15px;font-weight:650}
+#panel .actions button svg{width:17px;height:17px;flex:none}
+#panel .actions button.on{background:var(--tint);color:#fff}
+#panel .actions button.home{background:transparent;color:var(--tint);font-weight:550;box-shadow:inset 0 0 0 1px var(--sep)}
+#panel .actions button.home:active{background:var(--fill);color:var(--tint)}
+#panel .suggest-line{margin:22px 0 2px;text-align:center;font-size:14px;line-height:1.45;color:var(--muted)}
+#panel .suggest-line button{display:inline;width:auto;min-height:44px;height:auto;padding:10px 2px;margin:0;border:0;background:none;box-shadow:none;border-radius:0;font:inherit;font-weight:650;color:var(--tint);text-decoration:underline;text-underline-offset:2px}
+#panel .suggest-line button:active{background:none;color:var(--tint)}
+#shareStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#shareToast{position:sticky;bottom:10px;z-index:2;width:max-content;max-width:100%;margin:12px auto 0;padding:8px 14px;border-radius:20px;background:#193e35;color:#f4f3ee;font-size:14px;font-weight:600}
+#shareToast[hidden]{display:none!important}
+@media(max-width:350px){#panel .actions button{padding:0 6px;font-size:14px;gap:4px}#panel .actions button svg{width:16px;height:16px}}
+@media(min-width:700px){#panel .actions{max-width:420px}}
 </style>
 <div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><button id=help aria-label="How to add to your home screen" onclick="help()" hidden>?</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog><dialog id=photo aria-label="Photo"></dialog>
@@ -395,11 +416,25 @@ for(const a of home.partners){const r=a&&blood(a,p);if(r)return r.word+' of '+wh
 return ''
 }
 const link=i=>location.href.split('#')[0]+'#person='+i+'&name='+encodeURIComponent(people[i].name)
+const shareIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg>'
+const tickIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+function suggestLine(i){return '<p class=suggest-line>Spotted something wrong? <button type=button onclick="suggest('+i+')">Suggest a change</button></p>'}
+function noteShare(text){
+const live=$('shareStatus'),toast=$('shareToast')
+if(live)live.textContent=text
+if(toast){toast.hidden=!text;toast.textContent=text}
+}
 async function share(i){
-const url=link(i),button=document.querySelector('.share')
+const url=link(i),button=$('panel').querySelector('.share'),label='Share '+people[i].name
 try{
 if(navigator.share)await navigator.share({title:people[i].name+' · Family Tree',url})
-else{await navigator.clipboard.writeText(url);button.textContent='Link copied'}
+else{
+await navigator.clipboard.writeText(url)
+if(button){button.innerHTML=tickIcon;button.setAttribute('aria-label','Link copied');button.title='Link copied'}
+noteShare('Link copied')
+clearTimeout(share.t)
+share.t=setTimeout(()=>{if(button){button.innerHTML=shareIcon;button.setAttribute('aria-label',label);button.title=label}noteShare('')},1600)
+}
 }catch(e){if(e.name!=='AbortError')prompt('Copy this link',url)}
 }
 function openLink(){
@@ -624,19 +659,19 @@ function show(i,again=false){
  const p=people[i],d=$('panel')
  $('q').blur()
  if(!d.open&&!again)trail=[]
- const bar='<div class=bar>'+(trail.length?'<button onclick="history.back()">‹ Back</button>':'<span></span>')+'<button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div>'
+ const shareName=esc(p.name)
+ const bar='<div class=bar>'+(trail.length?'<button onclick="history.back()">‹ Back</button>':'<span></span>')+'<button class=share type=button aria-label="Share '+shareName+'" title="Share '+shareName+'" onclick="share('+i+')">'+shareIcon+'</button><button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button><span id=shareStatus role=status aria-live=polite></span></div>'
  const name=esc(p.name)+(i===492?' (Anne)':'')
  let dates=life(p).trim().replace(/^– /,'Died ').replace(/ –$/,'').replace(/^–$/,'')
  if(p.basis==='over110'&&!p.events.some(e=>e.kind==='DEAT'||e.kind==='BURI'))dates=[dates,'No death recorded'].filter(Boolean).join(' · ')
- const actions='<div class=actions><button class=on onclick="center('+i+')">View tree</button><button onclick="saveHome('+i+')">'+(i===homeId?'✓ Home':'Start here')+'</button><button class=share onclick="share('+i+')">Share</button></div>'
+ const actions='<div class=actions><button class=on onclick="center('+i+')">'+icon(icons[0])+'View tree</button><button class=home onclick="saveHome('+i+')">'+(i===homeId?'✓ Home':icon('M3 11l9-8 9 8v10h-6v-7H9v7H3z')+'Start here')+'</button></div>'
  const titles=i===492?['Growing up in Zeist','','From Surabaya to the Netherlands','Life in England']:[]
  const memory=i===492||i===563
  const story=p.notes?'<section class=bio><h3>'+(memory?'Family memories':'Notes')+'</h3>'+p.notes.split('\n\n').map((t,j)=>(titles[j]?'<h4>'+titles[j]+'</h4>':'')+'<p>'+esc(t)+'</p>').join('')+(memory?'<cite>Dutch family history · '+(i===563?'David’s recollections, 2022, p. 2':'Emmy’s conversation, 25 January 2023, and David’s recollections, 2022, pp. 1–2')+'</cite>':'')+'</section>':''
  const facts=lifeEvents(p)
  const also=p.alsoAs?'<p class=subtitle>Also recorded as '+esc(p.alsoAs)+'</p>':''
  const sourcesBox='<details class=sourcesbox ontoggle="if(this.open)loadSources('+i+',this)"><summary>Sources</summary><div class=sourceList>Open to load sources.</div></details>'
- d.innerHTML=bar+'<h1 id=profileName tabindex=-1>'+name+'</h1>'+([relation(p).replace(/^./,c=>c.toUpperCase()),dates].some(Boolean)?'<p class=subtitle>'+esc([relation(p).replace(/^./,c=>c.toUpperCase()),dates].filter(Boolean).join(' · '))+'</p>':'')+also+actions+lifeSummary(p)+galleryHtml(profilePhotos(p),'Photos')+facts+story+sourcesBox+relatives(p)
- if(canSuggest)d.querySelector('.actions').insertAdjacentHTML('afterend','<div class=actions><button onclick="suggest('+i+')">Suggest a change</button></div>')
+ d.innerHTML=bar+'<h1 id=profileName tabindex=-1>'+name+'</h1>'+([relation(p).replace(/^./,c=>c.toUpperCase()),dates].some(Boolean)?'<p class=subtitle>'+esc([relation(p).replace(/^./,c=>c.toUpperCase()),dates].filter(Boolean).join(' · '))+'</p>':'')+also+actions+lifeSummary(p)+galleryHtml(profilePhotos(p),'Photos')+facts+story+sourcesBox+relatives(p)+(canSuggest?suggestLine(i):'')+'<div id=shareToast hidden>Link copied</div>'
  if(!d.open&&!again)remember();trail.push(i);record(true);if(!d.open)d.showModal();d.scrollTop=0;$('profileName').focus({preventScroll:true})
 }
 function ancestry(p,seen=new Set()){
@@ -777,9 +812,11 @@ let canSuggest=false
 if(location.protocol.startsWith('http'))fetch('./api/ping').then(r=>r.ok?r.json():null).then(j=>{
  canSuggest=!!j?.ok
  if(!canSuggest||!$('panel').open)return
- const actions=$('panel').querySelector('.actions')
- const id=history.state?.trail?.at(-1)
- if(actions&&id!=null&&!$('panel').querySelector('[onclick^="suggest("]'))actions.insertAdjacentHTML('afterend','<div class=actions><button onclick="suggest('+id+')">Suggest a change</button></div>')
+ const panel=$('panel'),id=history.state?.trail?.at(-1)
+ if(id==null||panel.querySelector('form.suggest')||panel.querySelector('.suggest-line')||!panel.querySelector('.share'))return
+ const toast=panel.querySelector('#shareToast')
+ if(toast)toast.insertAdjacentHTML('beforebegin',suggestLine(id))
+ else panel.insertAdjacentHTML('beforeend',suggestLine(id))
 }).catch(()=>{})
 function suggest(i){
  const d=$('panel'),p=people[i]
