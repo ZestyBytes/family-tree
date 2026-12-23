@@ -256,6 +256,7 @@ try{let id=localStorage.getItem('familyStart2');if(!id){let old=localStorage.get
 function saveHome(i){document.activeElement?.blur();
  homeId=i; picking=false
  try{localStorage.setItem('familyStart2',String(i))}catch{}
+ log('start',i)
  center(i)
 }
 function resetTree(){
@@ -619,7 +620,7 @@ return '<li class="'+(item.own?'own':'kin')+'"><span class=yr>'+esc(year(e.date)
 }).join('')+'</ol>'
 }
 function show(i,again=false){
- count('profile-'+i,true)
+ log('profile',i)
  const p=people[i],d=$('panel')
  $('q').blur()
  if(!d.open&&!again)trail=[]
@@ -757,12 +758,17 @@ function labels(){
  }
 }
 let base=1,slices=[]
-// Visit counting (GoatCounter): screen names and profile ID numbers only, on the live site only.
-let lastCounted=''
-function count(path,event){
- if(!['davidstree.co.uk','zestybytes.github.io'].includes(location.hostname)||path===lastCounted)return
- lastCounted=path
- new Image().src='https://family-tree.goatcounter.com/count?p='+encodeURIComponent(path)+(event?'&e=true':'')+'&rnd='+Math.random().toString(36).slice(2)
+// Usage log, kept in the family's own database: who each phone starts from, and what it opens or searches.
+let lastLogged='',searchTimer
+function log(action,person,detail){
+ const key=[action,person,detail].join('|')
+ if(location.hostname!=='davidstree.co.uk'||key===lastLogged)return
+ lastLogged=key
+ let device=''
+ try{device=localStorage.getItem('device')||Math.random().toString(36).slice(2,10);localStorage.setItem('device',device)}catch{}
+ const agent=navigator.userAgent
+ const kind=(/iPhone|iPad|iPod/.test(agent)?'iPhone/iPad':/Android/.test(agent)?'Android':'computer')+(navigator.standalone||matchMedia('(display-mode: standalone)').matches?' app':' browser')
+ navigator.sendBeacon?.('./api/log',JSON.stringify({device,kind,action,who:homeId,whoName:people[homeId]?.name,person,personName:people[person]?.name,detail}))
 }
 // One address, so each phone keeps one saved starting person.
 if(location.hostname==='www.davidstree.co.uk')location.replace('https://davidstree.co.uk/'+location.search+location.hash)
@@ -792,7 +798,7 @@ async function sendSuggestion(e,i){
   const r=await fetch('./api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({person:i,name:people[i].name,sender:f.get('sender'),message:f.get('message'),website:f.get('website')})})
   if(!r.ok)throw 0
   form.innerHTML='<p role=status>Thank you, that’s been sent.</p>'
-  count('suggestion-sent',true)
+  log('suggestion',i)
  }catch{
   button.disabled=false
   form.querySelector('#sent').textContent='That didn’t send. Check your signal and try again.'
@@ -908,7 +914,7 @@ const saved=people[homeId]
 const firstName=saved?.name.trim().replace(/^\?+\s*/, '').split(/\s+/)[0]
 const initials=saved?.words.length?saved.words[0][0]+(saved.words.length>1?saved.words.at(-1)[0]:''):''
 $('help').hidden=picking||!device||installed()
-if(!picking)count('/'+(k==='Tree'?'home':k.toLowerCase()))
+if(!picking)log('screen',null,k==='Tree'?'Home':k)
 $('change').classList.toggle('avatar',!picking)
 $('change').innerHTML=picking?'Cancel':initials?esc(initials.toUpperCase()):icon('M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')
 $('change').setAttribute('aria-label',picking?'Cancel':'Choose starting person, currently '+saved?.name)
@@ -956,7 +962,7 @@ const release=cancelled=>{
 }
 sheet.addEventListener('touchend',()=>release(false))
 sheet.addEventListener('touchcancel',()=>release(true))
-$('q').oninput=()=>{limit=20;render('People');scrollTo(0,0)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree();history.replaceState({page,root,trail:[],q:'',y:0},'');ready=true;openLink();addEventListener('hashchange',openLink)
+$('q').oninput=()=>{limit=20;render('People');scrollTo(0,0);clearTimeout(searchTimer);const term=$('q').value.trim();if(term.length>1)searchTimer=setTimeout(()=>log('search',null,term),1500)};$('q').onkeydown=e=>{if(e.key==='Enter'&&norm($('q').value)&&$('out').querySelectorAll('.row').length===1)$('out').querySelector('.row').click()};resetTree();history.replaceState({page,root,trail:[],q:'',y:0},'');ready=true;openLink();addEventListener('hashchange',openLink)
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js')
 let lastTap,firstTouch
 document.addEventListener('touchstart',e=>{
