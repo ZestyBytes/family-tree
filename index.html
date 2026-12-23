@@ -464,7 +464,7 @@ const s=(t||'').trim().toLowerCase()
 return !s||s==='ancestry family trees'||s==='family memories'||s==='family info'||s==='family knowledge'||s==="rosemary's research"||s==='gas worker on marriage cert'||s==='was a baker on 1900 on marriage'
 }
 function sourceHtml(sources){
-if(!sources||!sources.length)return '<span class=src>No source yet</span>'
+if(!sources||!sources.length)return ''
 return sources.map(s=>{
 const title=(s.title||'').trim(),label=unverifiedTitle(title)?'Unverified':'Record cited'
 return '<span class=src>'+esc(label+(title?' · '+title:'')+(s.page?' · '+s.page:''))+'</span>'
@@ -587,7 +587,7 @@ const key=[c.source||'',c.page||'',c.text||'',c.link||''].join('|')
 if(seen.has(key))continue
 seen.add(key);list.push(c)
 }
-if(!list.length)return '<p>No source yet</p>'
+if(!list.length)return '<p>Nothing recorded for this person.</p>'
 return list.map(c=>{
 const src=c.source?byId[c.source]:null
 const title=(src&&src.title||'').trim()
@@ -595,7 +595,7 @@ const text=(c.text||'').trim(),page=(c.page||'').trim(),link=safeLink(c.link||''
 if(!title&&!text&&!page&&!link)return ''
 const label=title?(unverifiedTitle(title)?'Unverified':'Record cited'):''
 return '<article class=cite>'+(title?'<b>'+esc(title)+'</b>':'')+(label?'<span class=src>'+esc(label)+'</span>':'')+(page?'<span>'+esc(page)+'</span>':'')+(text?'<span>'+esc(text)+'</span>':'')+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">View record</a>':'')+'</article>'
-}).join('')||'<p>No source yet</p>'
+}).join('')||'<p>Nothing recorded for this person.</p>'
 }
 async function loadSources(personId,box){
 const slot=box.querySelector('.sourceList')
