@@ -192,7 +192,6 @@ header button#help svg{width:20px;height:20px;margin:0;display:block}
 #photo p{margin:8px 0 0;text-align:center;color:#d7ddd8;white-space:pre-line}
 #photo .count{margin:0;font-size:13px;color:#d7ddd8}
 .conflict{color:#8a4b12;font-weight:650}
-#out .family-photos{margin-top:24px}
 #out p.caption{margin:20px 0 4px;font-size:13px}
 #out p.caption:first-of-type{margin-top:6px}
 #out .start p.caption{margin:24px 0 0;font-size:13px}
@@ -230,14 +229,6 @@ header .brand strong,header .brand strong em{width:auto;white-space:nowrap;font:
 #stage .fan-hi:not(.on){display:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #out h2.sr-only{margin:0}
-#out .family-photos{margin:0 0 8px}
-#out .family-photos .gallery{margin:0;padding:8px 10px}
-#out .family-photos .gallery h3{margin:0 0 6px}
-#out .family-photos .gallery-row{gap:8px;padding:0}
-#out .family-photos .gallery figure{flex:0 0 100px;max-width:100px;padding:0;background:transparent}
-#out .family-photos .gallery button.pic{min-height:100px;height:100px}
-#out .family-photos .gallery img{width:100px;height:100px;max-width:100px;max-height:100px;object-fit:cover;border-radius:8px}
-#out .family-photos .gallery figcaption{display:none}
 #panel .life-more{width:100%;margin-top:8px;background:var(--fill);color:var(--tint)}
 .timeline-bar{display:flex;align-items:center;gap:6px;margin:4px 0 8px}
 #out .timeline-bar .seg{margin:0;flex:1 1 auto;min-width:0}
@@ -615,10 +606,6 @@ return '<figure><button class=pic type=button onclick="openPhoto('+n+',this.clos
 }).join('')+'</div></section>'
 }
 function profilePhotos(p){return photos.filter(ph=>(ph.people||[]).includes(p.i))}
-function familyPhotos(){
-const list=photos.filter(ph=>!(ph.people||[]).length)
-return list.length?'<div class=family-photos>'+galleryHtml(list,'Family photos')+'</div>':''
-}
 let photoSet=[],photoAt=0,photoScale=1,photoX=0,photoY=0
 function photoIds(set){
 if(Array.isArray(set))return set
@@ -1038,7 +1025,7 @@ $('change').onclick=picking?()=>center(root):choose
 $('q').placeholder=picking?'Search for a name':k==='People'?'Search name, place or year':'Search by name, place or year'
 let p=people[root],html='',events=()=>people.flatMap(a=>a.events.map(e=>({a,e}))).concat(marriages.map(m=>({a:people[m.couple[0]],b:people[m.couple[1]],e:{kind:'MARR',date:m.date,place:m.place,detail:m.detail,sources:m.sources,conflict:!!m.conflict}})))
 if(k=='Tree')html=fan()
-if(k=='People')html=(!picking&&!norm($('q').value)?familyPhotos():'')+(picking?picker():directory())
+if(k=='People')html=picking?picker():directory()
 if(k=='Timeline')html=timeline(events())
 if(k=='Places'){let map=new Map;for(let {a,b,e} of events())if(e.place){const set=map.get(e.place)||new Set;set.add(a);if(b)set.add(b);map.set(e.place,set)}html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary><span>'+esc(x.split(',')[0])+'<b>'+esc(x.split(',').slice(1).join(',').trim())+'</b></span><em>'+l.size+'</em></summary>'+[...l].map(p=>btn(p)).join('')+'</details>').join('')}
 
