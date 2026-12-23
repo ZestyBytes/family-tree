@@ -235,11 +235,24 @@ header .brand strong,header .brand strong em{width:auto;white-space:nowrap;font:
 #out .timeline-tools .seg button{height:44px;min-height:44px;font-size:15px}
 #out .timeline-tools .controls{margin:0}
 #out .timeline-tools .jump,#out .timeline-tools .order{min-height:44px;height:44px;font-size:15px}
-#out .family-photos{margin:4px 0 12px}
-#out .family-photos .gallery{margin-top:0}
+#out .family-photos{margin:0 0 8px}
+#out .family-photos .gallery{margin:0;padding:8px 10px}
+#out .family-photos .gallery h3{margin:0 0 6px}
+#out .family-photos .gallery-row{gap:8px;padding:0}
+#out .family-photos .gallery figure{flex:0 0 100px;max-width:100px;padding:0;background:transparent}
+#out .family-photos .gallery button.pic{min-height:100px;height:100px}
+#out .family-photos .gallery img{width:100px;height:100px;max-width:100px;max-height:100px;object-fit:cover;border-radius:8px}
+#out .family-photos .gallery figcaption{display:none}
 #panel .life-more{width:100%;margin-top:8px;background:var(--fill);color:var(--tint)}
-#out .timeline-view{margin:4px 0 8px}
-#out .timeline-view button{height:44px;min-height:44px;font-size:15px}
+.timeline-bar{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.timeline-row{display:flex;align-items:center;gap:6px;min-width:0}
+#out .timeline-bar .seg{margin:0;flex:1 1 auto;min-width:0}
+#out .timeline-bar .timeline-row:last-child .seg{flex:1 1 auto;min-width:0}
+#out .timeline-bar .seg button,#out .timeline-view button{height:44px;min-height:44px;font-size:15px;padding:0 4px;white-space:nowrap;flex:1 1 auto}
+#out .timeline-bar .jump,#out .timeline-bar .order{flex:none;min-height:44px;height:44px;padding:0 6px;font-size:15px;font-weight:600;white-space:nowrap}
+#out .timeline-bar .jump{width:6.6em;max-width:6.6em;background:var(--fill);color:var(--tint);border-radius:10px}
+#out .timeline-view{margin:0}
+@media(max-width:380px){#out .timeline-bar .seg button,#out .timeline-view button{font-size:14px;padding:0 3px}#out .timeline-bar .jump,#out .timeline-bar .order{font-size:14px;padding:0 4px}}
 #photo .bar{gap:8px}
 #photo .bar .count{flex:1;margin:0;text-align:center}
 #photo .bar button[aria-label="Close photo"]{margin-left:auto}
@@ -732,11 +745,12 @@ items.push({own:false,e,sentence:'Marriage of '+proseName(kin)+' and '+proseName
 }
 if(!items.length)return ''
 items.sort((a,b)=>a.sort.localeCompare(b.sort)||a.rank-b.rank||Number(b.own)-Number(a.own))
-const preview=5,keep=new Set(items.map((_,j)=>j).filter(j=>j<preview||items[j].own&&!year(items[j].e.date)))
+const preview=5,keep=new Set(items.map((_,j)=>j).filter(j=>j<preview||items[j].own&&(!year(items[j].e.date)||['EMPLOY','OCCU'].includes(items[j].e.kind))))
 const more=items.length>preview+1&&keep.size<items.length
 return '<h3>Life timeline</h3><ol class=life>'+items.map((item,j)=>{
 const e=item.e,age=ageAt(birth,e,death)
-const meta=[niceDate(e.date),e.place,e.detail,e.conflict?'Conflicting records':''].filter(Boolean).join(' · ')
+const occ=e.kind==='EMPLOY'||e.kind==='OCCU'
+const meta=[niceDate(e.date),e.place,occ?'':e.detail,e.conflict?'Conflicting records':''].filter(Boolean).join(' · ')
 return '<li class="'+(item.own?'own':'kin')+'"'+(more&&!keep.has(j)?' hidden':'')+'><span class=yr>'+esc(year(e.date)||'Date not recorded')+'</span>'+(age?'<span class=age>'+esc(age)+'</span>':'')+'<b>'+esc(item.sentence)+'</b>'+(meta?'<span class=meta>'+esc(meta)+'</span>':'')+sourceHtml(e.sources)+'</li>'
 }).join('')+'</ol>'+(more?'<button class="more life-more" type=button onclick="this.previousElementSibling.querySelectorAll(\'li[hidden]\').forEach(li=>li.hidden=false);this.remove()">Show all</button>':'')
 }
@@ -760,9 +774,8 @@ function show(i,again=false){
  const story=p.notes?'<section class=bio><h3>'+(memory?'Family memories':'Notes')+'</h3>'+p.notes.split('\n\n').map((t,j)=>(titles[j]?'<h4>'+titles[j]+'</h4>':'')+'<p>'+esc(t)+'</p>').join('')+(memory?'<cite>Dutch family history · '+(i===563?'David’s recollections, 2022, p. 2':'Emmy’s conversation, 25 January 2023, and David’s recollections, 2022, pp. 1–2')+'</cite>':'')+'</section>':''
  const facts=lifeEvents(p)
  const also=p.alsoAs?'<p class=subtitle>Also recorded as '+esc(p.alsoAs)+'</p>':''
- const job=p.events.find(e=>(e.kind==='EMPLOY'||e.kind==='OCCU')&&e.detail)?.detail
  const sourcesBox='<details class=sourcesbox ontoggle="if(this.open)loadSources('+i+',this)"><summary>Sources</summary><div class=sourceList>Open to load sources.</div></details>'
- d.innerHTML=bar+'<h1 id=profileName tabindex=-1>'+name+'</h1>'+([relation(p).replace(/^./,c=>c.toUpperCase()),dates,job].some(Boolean)?'<p class=subtitle>'+esc([relation(p).replace(/^./,c=>c.toUpperCase()),dates,job].filter(Boolean).join(' · '))+'</p>':'')+also+actions+profileSummary(p,facts)+galleryHtml(profilePhotos(p),'Photos')+facts+story+sourcesBox+relatives(p)+(canSuggest?suggestLine(i):'')+'<div id=shareToast hidden>Link copied</div>'
+ d.innerHTML=bar+'<h1 id=profileName tabindex=-1>'+name+'</h1>'+([relation(p).replace(/^./,c=>c.toUpperCase()),dates].some(Boolean)?'<p class=subtitle>'+esc([relation(p).replace(/^./,c=>c.toUpperCase()),dates].filter(Boolean).join(' · '))+'</p>':'')+also+actions+profileSummary(p,facts)+galleryHtml(profilePhotos(p),'Photos')+facts+story+sourcesBox+relatives(p)+(canSuggest?suggestLine(i):'')+'<div id=shareToast hidden>Link copied</div>'
  if(!d.open&&!again)remember();trail.push(i);record(true);if(!d.open)d.showModal();d.scrollTop=0;$('profileName').focus({preventScroll:true})
 }
 function ancestry(p,seen=new Set()){
@@ -1020,7 +1033,7 @@ const order='<button class=order onclick="newest=!newest;render()">'+(newest?'Ne
 const body=grouped(list,({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'?',({a,b,e})=>'<button class="row event" onclick="show('+a.i+')"><i class="c'+a.i%3+'" aria-hidden="true">'+esc(year(e.date)||'?')+'</i><span>'+esc((b?displayName(a)+' & '+displayName(b):displayName(a)))+'<b>'+esc(eventText(e))+'</b></span></button>')
 const decades=[...new Set(list.map(({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'Not recorded'))]
 const picker='<select class=jump aria-label="Jump to decade" onchange="if(this.value!==\'\')jump(+this.value);this.value=\'\'"><option value="">Jump to…</option>'+decades.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>'
-return '<div class=timeline-tools>'+chips+'<div class=controls>'+picker+order+'</div></div>'+body.replace(/^<div class=index[\s\S]*?<\/div>/,'')
+return order+'</div><div class=timeline-row>'+chips+picker+'</div></div>'+body.replace(/^<div class=index[\s\S]*?<\/div>/,'')
 }
 function upcoming(now=new Date){
 const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),found=new Map
@@ -1075,7 +1088,7 @@ $('q').placeholder=picking?'Search for a name':k==='People'?'Search name, place 
 let p=people[root],html='',events=()=>people.flatMap(a=>a.events.map(e=>({a,e}))).concat(marriages.map(m=>({a:people[m.couple[0]],b:people[m.couple[1]],e:{kind:'MARR',date:m.date,place:m.place,detail:m.detail,sources:m.sources,conflict:!!m.conflict}})))
 if(k=='Tree')html=fan()
 if(k=='People')html=(!picking&&!norm($('q').value)?familyPhotos():'')+(picking?picker():directory())
-if(k=='Timeline')html='<div class="seg timeline-view" role=group aria-label="Timeline view">'+['History','Coming up'].map(x=>'<button aria-pressed="'+(x==timelineView)+'" onclick="timelineView=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'+(timelineView=='History'?timeline(events()):comingUp())
+if(k=='Timeline')html='<div class=timeline-bar><div class=timeline-row><div class="seg timeline-view" role=group aria-label="Timeline view">'+['History','Coming up'].map(x=>'<button aria-pressed="'+(x==timelineView)+'" onclick="timelineView=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'+(timelineView=='History'?timeline(events()):'</div></div>'+comingUp())
 if(k=='Places'){let map=new Map;for(let {a,b,e} of events())if(e.place){const set=map.get(e.place)||new Set;set.add(a);if(b)set.add(b);map.set(e.place,set)}html=[...map].sort((a,b)=>b[1].size-a[1].size).map(([x,l])=>'<details><summary><span>'+esc(x.split(',')[0])+'<b>'+esc(x.split(',').slice(1).join(',').trim())+'</b></span><em>'+l.size+'</em></summary>'+[...l].map(p=>btn(p)).join('')+'</details>').join('')}
 
 
