@@ -1,5 +1,5 @@
 // Network first, so updates arrive when online; the saved copy is used without signal.
-const CACHE='family-tree-v4'
+const CACHE='family-tree-v5'
 const FILES=['./','./index.html','./manifest.webmanifest','./tree-32.png','./tree-192.png','./tree-512.png','./apple-touch-icon.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))

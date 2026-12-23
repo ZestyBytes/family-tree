@@ -153,7 +153,8 @@ header button#help{float:right;width:40px;height:40px;min-height:40px;margin:2px
 #panel h3{margin-left:0;margin-right:0}
 #panel .summary h3,#panel .gallery h3,#panel .bio h3{margin:0 0 12px}
 #panel details.sourcesbox{background:var(--card);border-radius:var(--r);margin-top:16px;padding:0}
-#panel details.sourcesbox summary{padding:12px 16px;list-style:none}
+#panel details.sourcesbox summary{display:flex;align-items:center;padding:12px 16px;list-style:none}
+#panel details.sourcesbox summary::after{margin-left:auto}
 #panel details.sourcesbox summary::-webkit-details-marker{display:none}
 #panel .sourceList{padding:0 16px 16px}
 #panel .cite{padding:12px;margin-top:8px;border:1px solid var(--sep);border-radius:10px}
@@ -178,7 +179,8 @@ header button#help{float:right;width:40px;height:40px;min-height:40px;margin:2px
 .gallery button.pic{display:flex;align-items:center;justify-content:center;width:100%;min-height:120px;padding:0;background:transparent;border:0}
 .gallery img{width:auto;height:auto;max-width:100%;max-height:220px;object-fit:contain;display:block;margin:auto}
 .gallery figcaption{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.35}
-#photo{width:min(96vw,900px);max-width:96vw;max-height:96dvh;padding:12px 12px calc(16px + env(safe-area-inset-bottom));background:#111c18;color:#f4f3ee;border:0;border-radius:16px}
+#photo{width:min(96vw,900px);max-width:96vw;max-height:96dvh;margin:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom));background:#111c18;color:#f4f3ee;border:0;border-radius:16px}
+@media(max-width:600px){#photo{width:100%;max-width:100%;margin:auto 0 0;border-radius:16px 16px 0 0}}
 #photo .bar{background:transparent;border:0}
 #photo .bar button{background:#24352e;color:#f4f3ee}
 #photo img{display:block;width:auto;height:auto;max-width:100%;max-height:78dvh;object-fit:contain;margin:8px auto}
@@ -467,20 +469,34 @@ const parents=p.parents.filter(Boolean)
 const siblings=[...new Set(parents.flatMap(a=>a.children))].filter(a=>a&&a!==p)
 return [...parents,...p.partners.filter(Boolean),...p.children.filter(Boolean),...siblings]
 }
-function lifeSummary(p){
-const bits=[],name=proseName(p)
-const birt=p.events.find(e=>e.kind==='BIRT'),deat=p.events.find(e=>e.kind==='DEAT'),buri=p.events.find(e=>e.kind==='BURI')
-if(birt&&(niceDate(birt.date)||birt.place))bits.push(name+' was born'+datePhrase(birt.date)+(birt.place?' in '+birt.place:''))
-for(const m of marriageEvents(p)){
-bits.push(name+' married '+proseName(m.spouse)+datePhrase(m.date)+(m.place?' in '+m.place:'')+(m.conflict?' (conflicting records)':''))
+function firstName(p){return proseName(p).split(/\s+/)[0]||proseName(p)}
+function joinFacts(parts){
+if(parts.length<2)return parts[0]||''
+if(parts.length===2)return parts[0]+' and '+parts[1]
+return parts.slice(0,-1).join(', ')+', and '+parts.at(-1)
 }
+function lifeSummary(p){
+const full=proseName(p),first=firstName(p),rest=[]
+const birt=p.events.find(e=>e.kind==='BIRT'),deat=p.events.find(e=>e.kind==='DEAT'),buri=p.events.find(e=>e.kind==='BURI')
+const born=birt&&(niceDate(birt.date)||birt.place)
+const marriages=marriageEvents(p).sort((a,b)=>(year(a.date)||'9999').localeCompare(year(b.date)||'9999')||(a.date||'').localeCompare(b.date||''))
+for(const m of marriages)rest.push('married '+proseName(m.spouse)+datePhrase(m.date)+(m.place?' in '+m.place:'')+(m.conflict?' (conflicting records)':''))
 const job=p.events.find(e=>e.kind==='EMPLOY'&&e.detail)
-if(job)bits.push(name+' worked as '+job.detail)
-if(deat&&(niceDate(deat.date)||deat.place))bits.push(name+' died'+datePhrase(deat.date)+(deat.place?' in '+deat.place:''))
-if(buri&&(niceDate(buri.date)||buri.place))bits.push(name+' was buried'+(buri.place?' in '+buri.place:''))
-if(p.children.filter(Boolean).length)bits.push(name+' had '+p.children.filter(Boolean).length+' '+(p.children.filter(Boolean).length===1?'child':'children')+' recorded')
-if(bits.length<2)return ''
-return '<section class=summary><h3>Life summary</h3><p>'+esc(bits.join('. ')+'.')+'</p></section>'
+if(job)rest.push('worked as '+job.detail)
+const kids=p.children.filter(Boolean).length
+if(kids)rest.push('had '+kids+' recorded '+(kids===1?'child':'children'))
+if(deat&&(niceDate(deat.date)||deat.place))rest.push('died'+datePhrase(deat.date)+(deat.place?' in '+deat.place:''))
+if(buri&&(niceDate(buri.date)||buri.place))rest.push('was buried'+(buri.place?' in '+buri.place:''))
+const factCount=(born?1:0)+rest.length
+if(factCount<2)return ''
+let text=''
+if(born)text=full+' was born'+datePhrase(birt.date)+(birt.place?' in '+birt.place:'')+'.'
+if(rest.length){
+const who=born?first:full
+const lead=born?rest:[rest[0],...rest.slice(1)]
+text+=(text?' ':'')+who+' '+joinFacts(born?rest:lead)+'.'
+}
+return '<section class=summary><h3>Life summary</h3><p>'+esc(text)+'</p></section>'
 }
 function photoCaption(ph){
 const cap=(ph.caption||'').trim(),year=(ph.year||'').trim()
@@ -559,8 +575,20 @@ function closePhoto(){
 if(history.state&&history.state.photo!=null)history.back()
 else if($('photo').open)$('photo').close()
 }
+function fullDay(d){
+const m=(d||'').trim().toUpperCase().match(/^(\d{1,2}) (JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) (\d{4})$/)
+return m?Date.UTC(+m[3],'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3,+m[1]):null
+}
+function datedBefore(birthDate,eventDate){
+if(!year(birthDate)||!year(eventDate))return false
+const a=fullDay(birthDate),b=fullDay(eventDate)
+if(a!=null&&b!=null)return b<a
+return +year(eventDate)<+year(birthDate)
+}
 function lifeEvents(p){
 const birth=p.events.find(e=>e.kind==='BIRT'),death=p.events.find(e=>e.kind==='DEAT'),items=[],seenM=new Set
+const birthDate=birth?.date||'',hasBirth=!!year(birthDate)
+const parents=new Set(p.parents.filter(Boolean).map(a=>a.i))
 const rank=e=>({BIRT:0,DEAT:8,BURI:9,MARR:2})[e.kind]??4
 for(const e of p.events)items.push({own:true,e,sentence:ownSentence(p,e),sort:year(e.date)||'9999',rank:rank(e)})
 for(const e of marriageEvents(p))items.push({own:true,e,sentence:proseName(p)+' married '+proseName(e.spouse),sort:year(e.date)||'9999',rank:2})
@@ -568,10 +596,14 @@ for(const s of separations)if(s.couple.includes(p.i)){const other=people[s.coupl
 for(const kin of closeKin(p)){
 for(const e of kin.events){
 if(!['BIRT','DEAT'].includes(e.kind))continue
+if(hasBirth&&datedBefore(birthDate,e.date))continue
+if(!hasBirth&&e.kind==='BIRT'&&parents.has(kin.i))continue
 items.push({own:false,e,sentence:kinSentence(kin,e),sort:year(e.date)||'9999',rank:rank(e)})
 }
 for(const e of marriageEvents(kin)){
 if(e.spouse===p)continue
+if(hasBirth&&datedBefore(birthDate,e.date))continue
+if(!hasBirth&&parents.has(kin.i)&&(parents.has(e.spouse.i)||parents.size===1))continue
 const key=[Math.min(kin.i,e.spouse.i),Math.max(kin.i,e.spouse.i),e.date||'',e.place||''].join('|')
 if(seenM.has(key))continue
 seenM.add(key)
