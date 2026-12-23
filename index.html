@@ -495,7 +495,7 @@ let base=1,slices=[]
 // Visit counting (GoatCounter): screen names and profile ID numbers only, on the live site only.
 let lastCounted=''
 function count(path,event){
- if(location.hostname!=='zestybytes.github.io'||path===lastCounted)return
+ if(!['davidstree.co.uk','zestybytes.github.io'].includes(location.hostname)||path===lastCounted)return
  lastCounted=path
  new Image().src='https://family-tree.goatcounter.com/count?p='+encodeURIComponent(path)+(event?'&e=true':'')+'&rnd='+Math.random().toString(36).slice(2)
 }
