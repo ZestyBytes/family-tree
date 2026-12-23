@@ -54,7 +54,6 @@ html{accent-color:#205445}
 @media(forced-colors:active){header label:focus-within{outline:2px solid Highlight}}button,select,summary{scroll-margin:75px 0 110px}
 .row span{font-size:1.1rem}.row b{font-size:.94rem;white-space:normal;line-height:1.4;color:#4e6059}.row i{font-size:1.06rem}.row{min-height:64px}nav button{font-size:.82rem;color:#475e55}nav button.on{border-color:var(--green);background:#ecf3ee}h3,small{font-size:.78rem;letter-spacing:1.1px;color:#765333}header button#change{font-size:1rem}.start{text-align:center;max-width:450px;margin:1.2rem auto}.start img{border-radius:16px;margin-bottom:18px}.start p{font-size:1.05rem;line-height:1.6}.start button,.actions button,select{font-size:1rem;min-height:48px}header input{font-size:1.0625rem;min-height:48px}.bar button{font-size:1rem}#stage{max-height:65dvh}
 @media(max-width:360px){#layout{padding:0 8px}.tools .fit svg{display:none}.tools .fit{width:44px}nav button{font-size:.75rem}header strong{font-size:24px}}
-.seg{display:flex;gap:3px;background:#eeeee6;border-radius:12px;padding:3px;margin:8px 0}.seg button{flex:1;border:0;background:transparent;border-radius:10px;min-height:40px;padding:6px}.seg button[aria-pressed=true]{background:#254b40;color:white}
 .index{display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:2;background:#fbfaf5;padding:6px 0;border-bottom:1px solid var(--line)}.index button{flex:none;min-width:40px;min-height:40px;padding:0 10px}
 #out h3.group{text-transform:none;scroll-margin-top:58px;margin:18px 0 4px}
 .relation{margin:10px 0 0;padding:10px 14px;background:#e8ede4;border-radius:12px}
@@ -74,9 +73,6 @@ h3,small,#out h3,#panel h3,#out h3.group{font-size:13px;font-weight:600;letter-s
 h2 small{margin:0 0 0 4px}
 #out button,#panel button,header button#change,#out select{min-height:var(--h);height:auto;border:0;border-radius:var(--r);font-size:15px;font-weight:600;box-shadow:none}
 header button#change{height:var(--h);margin:0;padding:0 12px;background:var(--fill);color:var(--tint)}
-.seg,#out .seg{gap:2px;padding:2px;margin:0 0 8px;border-radius:12px;background:var(--fill)}
-#out .seg button{height:40px;min-height:40px;padding:0 4px;background:transparent;color:var(--tint)}
-#out .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
 .index{gap:8px;padding:8px 0;border:0;scrollbar-width:none}.index::-webkit-scrollbar{display:none}
 #out .index button{height:var(--h);min-width:var(--h);padding:0 12px;background:var(--card);color:var(--tint)}
 #out .order{margin:0 0 0 auto;padding:0 12px;background:transparent;color:var(--tint)}
@@ -120,7 +116,6 @@ footer.tools{position:static}
 .kids .row{border-radius:0}.kids h4+.row{border-radius:var(--r) var(--r) 0 0}.kids .row:last-child{border-radius:0 0 var(--r) var(--r)}.kids h4+.row:last-child{border-radius:var(--r)!important}
 /* lighter controls: 40px, no heavy boxes */
 :root{--h:40px}
-.seg,#out .seg{margin:0 0 12px}#out .seg button{height:36px;min-height:36px;font-size:14px}
 .controls{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px}
 #out .controls .jump{width:auto;min-height:36px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--fill);color:var(--tint);font-size:14px;font-weight:600}
 #out .controls .order{margin:0;min-height:36px;height:36px;padding:0 4px;font-size:14px}
@@ -230,11 +225,16 @@ header .brand strong,header .brand strong em{width:auto;white-space:nowrap;font:
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #out h2.sr-only{margin:0}
 #panel .life-more{width:100%;margin-top:8px;background:var(--fill);color:var(--tint)}
-.timeline-bar{display:flex;align-items:center;gap:6px;margin:4px 0 8px}
-#out .timeline-bar .seg{margin:0;flex:1 1 auto;min-width:0}
-#out .timeline-bar .seg button{height:44px;min-height:44px;font-size:15px;padding:0 4px;white-space:nowrap;flex:1 1 auto}
-#out .timeline-bar .order{flex:none;min-height:44px;height:44px;padding:0 6px;font-size:15px;font-weight:600;white-space:nowrap}
-@media(max-width:380px){#out .timeline-bar .seg button{font-size:14px;padding:0 3px}#out .timeline-bar .order{font-size:14px;padding:0 4px}}
+.timeline-filters{display:flex;gap:4px;margin:2px 0 0}
+#out .timeline-filters button{position:relative;flex:1;min-height:44px;height:44px;padding:0;border:0;border-radius:18px;background:transparent;box-shadow:none;color:var(--muted);font-size:15px;font-weight:500;white-space:nowrap}
+#out .timeline-filters button[aria-pressed=true]{color:var(--tint);background:transparent;box-shadow:none}
+#out .timeline-filters button[aria-pressed=true]::before{content:'';position:absolute;left:2px;right:2px;top:4px;height:36px;border-radius:18px;background:var(--fill);z-index:0}
+#out .timeline-filters button span{position:relative;z-index:1}
+#out .timeline-filters button:active,#out .timeline-head .order:active{background:transparent;color:inherit}
+.timeline-head{position:relative;display:flex;align-items:center;min-height:34px;margin:10px 0 8px}
+#out .timeline-head h3.group{margin:0;flex:1;min-width:0}
+#out .timeline-head .order{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:44px;height:44px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+@media(max-width:380px){#out .timeline-filters button{font-size:15px;padding:0}}
 #photo .bar{gap:8px}
 #photo .bar .count{flex:1;margin:0;text-align:center}
 #photo .bar button[aria-label="Close photo"]{margin-left:auto}
@@ -1006,10 +1006,11 @@ const when=d=>{const m=d.toUpperCase().match(/(?:(\d{1,2}) )?(JAN|FEB|MAR|APR|MA
 function timeline(all){
 const kinds={All:null,Births:['BIRT','BAPM','CHR'],Marriages:['MARR','DIV'],Deaths:['DEAT','BURI']}
 const list=all.filter(({e})=>!kinds[eventKind]||kinds[eventKind].includes(e.kind)).sort((x,y)=>{const a=year(x.e.date),b=year(y.e.date);return !a||!b?!a-!b:(newest?-1:1)*(a-b||when(x.e.date)-when(y.e.date))})
-const chips='<div class=seg role=group aria-label="Filter events">'+Object.keys(kinds).map(x=>'<button aria-pressed="'+(x==eventKind)+'" onclick="eventKind=\''+x+'\';render()">'+x+'</button>').join('')+'</div>'
+const chips='<div class=timeline-filters role=group aria-label="Filter events">'+Object.keys(kinds).map(x=>'<button aria-pressed="'+(x==eventKind)+'" onclick="eventKind=\''+x+'\';render()"><span>'+x+'</span></button>').join('')+'</div>'
 const order='<button class=order onclick="newest=!newest;render()">'+(newest?'Newest first ↓':'Oldest first ↑')+'</button>'
-const body=grouped(list,({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'?',({a,b,e})=>'<button class="row event" onclick="show('+a.i+')"><i class="c'+a.i%3+'" aria-hidden="true">'+esc(year(e.date)||'?')+'</i><span>'+esc((b?displayName(a)+' & '+displayName(b):displayName(a)))+'<b>'+esc(eventText(e))+'</b></span></button>')
-return '<div class=timeline-bar>'+chips+order+'</div>'+body.replace(/^<div class=index[\s\S]*?<\/div>/,'')
+const body=grouped(list,({e})=>year(e.date)?year(e.date).slice(0,3)+'0s':'?',({a,b,e})=>'<button class="row event" onclick="show('+a.i+')"><i class="c'+a.i%3+'" aria-hidden="true">'+esc(year(e.date)||'?')+'</i><span>'+esc((b?displayName(a)+' & '+displayName(b):displayName(a)))+'<b>'+esc(eventText(e))+'</b></span></button>').replace(/^<div class=index[\s\S]*?<\/div>/,'')
+const headed=body?body.replace(/^<h3 class=group id=g0>([\s\S]*?)<\/h3>/,'<div class=timeline-head><h3 class="group" id=g0>$1</h3>'+order+'</div>'):'<div class=timeline-head>'+order+'</div>'
+return chips+headed
 }
 function render(k=page){
 page=k;nav();$('q').parentElement.hidden=!picking&&k!=='People';$('change').hidden=picking&&homeId===null
