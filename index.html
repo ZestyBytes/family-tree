@@ -297,7 +297,7 @@ const w=p.words,initials=w.length?w[0][0]+(w.length>1?w.at(-1)[0]:''):'?'
 let n=p.name.replace(/^\?+\s*/,'')||'Unknown'
 if(bySurname&&p.sur&&w.length>1)n=p.sur+', '+w.slice(0,-1).join(' ')+(p.extra?' '+p.extra:'')
 let dates=life(p).trim().replace(/^– /,'d. ').replace(/ –$/,'').replace(/^–$/,'')
-return '<button class="row" onclick="show('+p.i+')"><i class="c'+p.i%3+'" aria-hidden="true">'+esc(initials.toUpperCase())+'</i><span>'+esc(n)+'<b>'+esc([p.notes?'Family memories':'',p.partial?'Partial name':'',dates,clue(p),shortPlace(p.place)].filter(Boolean).join(' · '))+'</b></span></button>'}
+return '<button class="row" onclick="show('+p.i+')"><i class="c'+p.i%3+'" aria-hidden="true">'+esc(initials.toUpperCase())+'</i><span>'+esc(n)+'<b>'+esc([p.partial?'Partial name':'',dates,clue(p),shortPlace(p.place)].filter(Boolean).join(' · '))+'</b></span></button>'}
 function grouped(list,label,render){
 const groups=new Map
 for(const x of list){const k=label(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
@@ -999,7 +999,7 @@ function fan(){
  const first=p.words[0]||p.name
  const toolbar='<footer class=tools><button id=minus aria-label="Zoom out" onclick="magnify(1/1.5)">−</button><button id=scale aria-label="Reset zoom" onclick="openChart()">100%</button><button id=plus aria-label="Zoom in" onclick="magnify(1.5)">+</button></footer>'
  const box=!deep?'-180 -92 360 184':[-R-18,-R-18,2*R+36,R+Math.max(C+18,.26*R)+36].join(' ')
- return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g><path class=fan-hi aria-hidden="true"/></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<p class=caption>'+esc((root===homeId?'':first+'’s tree · ')+full.depth+(full.depth===1?' generation':' generations'))+'</p>'+relatives(p)+'<h3>Family memories</h3>'+people.filter(a=>a.notes).map(a=>row(a)).join('')+'<p class=caption>Gathered by <button class=credit onclick="show(563)">David William Bassett</button></p>'
+ return toolbar+'<div id=stage><svg aria-hidden="true" viewBox="'+box+'">'+s+'<g onclick="show('+root+')"><circle r="'+(C-6)+'" fill="#254b40"/><text style="fill:white;font-size:'+Math.min(40,220/first.length)+'px" text-anchor="middle" y="12">'+esc(first)+'</text></g><path class=fan-hi aria-hidden="true"/></svg></div>'+(!deep?'<center>No parents recorded</center>':'')+'<p class=caption>'+esc((root===homeId?'':first+'’s tree · ')+full.depth+(full.depth===1?' generation':' generations'))+'</p>'+relatives(p)+'<p class=caption>Gathered by <button class=credit onclick="show(563)">David William Bassett</button></p>'
 }
 const when=d=>{const m=d.toUpperCase().match(/(?:(\d{1,2}) )?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)/);return m?('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[2])/3+1)*100+Number(m[1]||0):0}
 function timeline(all){
