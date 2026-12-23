@@ -189,6 +189,11 @@ header button#help{float:right;width:40px;height:40px;min-height:40px;margin:2px
 #out p.caption:first-of-type{margin-top:6px}
 #out .start p.caption{margin:24px 0 0;font-size:13px}
 #out .caption button.credit{display:inline;width:auto;min-height:0;height:auto;padding:6px 0;margin:0;border:0;background:none;box-shadow:none;border-radius:0;font:inherit;color:var(--tint);text-decoration:underline;text-underline-offset:2px}
+#panel .suggest label{display:block;width:auto;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:13px;color:var(--muted);margin:14px 0 0;opacity:1}
+.suggest input,.suggest textarea{display:block;box-sizing:border-box;width:100%;margin:6px 0 0;padding:12px;border:0;border-radius:12px;background:var(--card);color:inherit;font:inherit;font-size:16px}
+.suggest .trap{position:absolute;left:-9999px;width:1px;height:1px}
+#sent:empty{display:none}
+#panel .actions+.actions{margin-top:8px}
 </style>
 <div id=statusbar aria-hidden=true></div><header><button id=change onclick="choose()">Choose person</button><button id=help aria-label="How to add to your home screen" onclick="help()" hidden>?</button><strong>Family <em>Tree</em></strong><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id=q type=search placeholder="Search by name, place or year" aria-label="Search people" autocomplete=off></label></header>
 <main id=out tabindex="-1"></main><nav id=menu aria-label="Main"></nav><dialog id=panel aria-labelledby=profileName></dialog><dialog id=photo aria-label="Photo"></dialog>
@@ -598,6 +603,7 @@ function show(i,again=false){
  const also=p.alsoAs?'<p class=subtitle>Also recorded as '+esc(p.alsoAs)+'</p>':''
  const sourcesBox='<details class=sourcesbox ontoggle="if(this.open)loadSources('+i+',this)"><summary>Sources</summary><div class=sourceList>Open to load sources.</div></details>'
  d.innerHTML=bar+'<h1 id=profileName tabindex=-1>'+name+'</h1>'+([relation(p).replace(/^./,c=>c.toUpperCase()),dates].some(Boolean)?'<p class=subtitle>'+esc([relation(p).replace(/^./,c=>c.toUpperCase()),dates].filter(Boolean).join(' · '))+'</p>':'')+also+actions+lifeSummary(p)+galleryHtml(profilePhotos(p),'Photos')+facts+story+sourcesBox+relatives(p)
+ if(canSuggest)d.querySelector('.actions').insertAdjacentHTML('afterend','<div class=actions><button onclick="suggest('+i+')">Suggest a change</button></div>')
  if(!d.open&&!again)remember();trail.push(i);record(true);if(!d.open)d.showModal();d.scrollTop=0;$('profileName').focus({preventScroll:true})
 }
 function ancestry(p,seen=new Set()){
@@ -722,9 +728,41 @@ let base=1,slices=[]
 // Visit counting (GoatCounter): screen names and profile ID numbers only, on the live site only.
 let lastCounted=''
 function count(path,event){
- if(location.hostname!=='zestybytes.github.io'||path===lastCounted)return
+ if(!['davidstree.co.uk','zestybytes.github.io'].includes(location.hostname)||path===lastCounted)return
  lastCounted=path
  new Image().src='https://family-tree.goatcounter.com/count?p='+encodeURIComponent(path)+(event?'&e=true':'')+'&rnd='+Math.random().toString(36).slice(2)
+}
+// Suggestions only work where the server runs, so the button appears once it answers.
+let canSuggest=false
+if(location.protocol.startsWith('http'))fetch('./api/ping').then(r=>r.ok?r.json():null).then(j=>{
+ canSuggest=!!j?.ok
+ if(!canSuggest||!$('panel').open)return
+ const actions=$('panel').querySelector('.actions')
+ const id=history.state?.trail?.at(-1)
+ if(actions&&id!=null&&!$('panel').querySelector('[onclick^="suggest("]'))actions.insertAdjacentHTML('afterend','<div class=actions><button onclick="suggest('+id+')">Suggest a change</button></div>')
+}).catch(()=>{})
+function suggest(i){
+ const d=$('panel'),p=people[i]
+ let me=''
+ try{me=localStorage.getItem('sender')||''}catch{}
+ if(!me)me=people[homeId]?.name||''
+ d.innerHTML='<div class=bar><button onclick="trail.pop();show('+i+',true)">‹ Back</button><button aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button></div><h1 id=profileName tabindex=-1>Suggest a change</h1><p class=subtitle>About '+esc(p.name)+'. Correct something, add a date or add someone new. It’s checked before it appears.</p><form class=suggest onsubmit="sendSuggestion(event,'+i+')"><label>Your name<input name=sender required maxlength=60 autocomplete=name value="'+esc(me).replace(/"/g,'&quot;')+'"></label><label>What should change?<textarea name=message required maxlength=1500 rows=6></textarea></label><input name=website class=trap tabindex=-1 autocomplete=off aria-hidden=true><p id=sent role=status></p><div class=actions><button class=on>Send</button></div></form>'
+ d.scrollTop=0;$('profileName').focus({preventScroll:true})
+}
+async function sendSuggestion(e,i){
+ e.preventDefault()
+ const form=e.target,button=form.querySelector('.on'),f=new FormData(form)
+ button.disabled=true
+ try{localStorage.setItem('sender',f.get('sender'))}catch{}
+ try{
+  const r=await fetch('./api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({person:i,name:people[i].name,sender:f.get('sender'),message:f.get('message'),website:f.get('website')})})
+  if(!r.ok)throw 0
+  form.innerHTML='<p role=status>Thank you, that’s been sent.</p>'
+  count('suggestion-sent',true)
+ }catch{
+  button.disabled=false
+  form.querySelector('#sent').textContent='That didn’t send. Check your signal and try again.'
+ }
 }
 // Home screen help sits behind the ? button, on phones still using the browser.
 let installPrompt=null

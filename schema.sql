@@ -1,0 +1,1 @@
+CREATE TABLE suggestions (id INTEGER PRIMARY KEY, created TEXT NOT NULL DEFAULT (datetime('now')), person INTEGER, person_name TEXT, sender TEXT, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new');
