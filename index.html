@@ -505,6 +505,8 @@ function count(path,event){
  lastCounted=path
  new Image().src='https://family-tree.goatcounter.com/count?p='+encodeURIComponent(path)+(event?'&e=true':'')+'&rnd='+Math.random().toString(36).slice(2)
 }
+// One address, so each phone keeps one saved starting person.
+if(location.hostname==='www.davidstree.co.uk')location.replace('https://davidstree.co.uk/'+location.search+location.hash)
 // Suggestions only work where the server runs, so the button appears once it answers.
 let canSuggest=false
 if(location.protocol.startsWith('http'))fetch('./api/ping').then(r=>r.ok?r.json():null).then(j=>canSuggest=!!j?.ok).catch(()=>{})
